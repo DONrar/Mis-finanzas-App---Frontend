@@ -1,0 +1,219 @@
+<ion-header class="glass" [translucent]="true">
+  <ion-toolbar>
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-orb">
+          <ion-icon [icon]="iconos.sparkles"></ion-icon>
+        </div>
+        <div>
+          <div class="t-soft">Tu cartera</div>
+          <ion-title>Plata</ion-title>
+        </div>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <ion-button class="clay-btn is-ghost" fill="clear" (click)="cargar()">
+          <ion-icon slot="icon-only" [icon]="iconos.refresh"></ion-icon>
+        </ion-button>
+        <ion-button class="clay-btn is-ghost" fill="clear" (click)="salir()">
+          <ion-icon slot="icon-only" [icon]="iconos.logOutOutline" color="danger"></ion-icon>
+        </ion-button>
+      </div>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="cargar($any($event))">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Skeleton mientras carga inicial -->
+  <div class="container" *ngIf="cargando() && !reporte()">
+    <div class="skeleton skel-hero"></div>
+    <div class="grid">
+      <div class="skeleton skel-card"></div>
+      <div class="skeleton skel-card"></div>
+      <div class="skeleton skel-card"></div>
+      <div class="skeleton skel-card"></div>
+    </div>
+  </div>
+
+  <div class="container" *ngIf="error() && !reporte()">
+    <div class="clay-card is-tinted-rose fade-in-up">
+      <h2 class="h-section">Ups, algo pasó</h2>
+      <p class="t-soft">{{ error() }}</p>
+      <ion-button class="clay-btn is-primary" (click)="cargar()">Reintentar</ion-button>
+    </div>
+  </div>
+
+  <ng-container *ngIf="reporte() as r">
+    <div class="container stagger">
+
+      <!-- HERO: Ganancia realizada -->
+      <section class="hero clay-card is-tinted-violet fade-in-up">
+        <div class="hero-meta">
+          <span class="chip violet">
+            <ion-icon [icon]="iconos.trendingUp"></ion-icon> Ganancia real
+          </span>
+          <span class="t-soft">de {{ r.interesEsperado | cop }} esperados</span>
+        </div>
+        <div class="hero-amount money gradient-violet">
+          <plata-counter [value]="r.interesCobrado" [money]="true"></plata-counter>
+        </div>
+        <div class="hero-bar">
+          <div class="track">
+            <div class="bar" [style.width.%]="pctGanancia()"></div>
+          </div>
+          <span class="pct">{{ pctGanancia() | number:'1.0-1':'es-CO' }}%</span>
+        </div>
+        <div class="hero-pending">
+          <ion-icon [icon]="iconos.rocketOutline"></ion-icon>
+          Te falta cobrar
+          <strong>{{ r.interesPendienteCobrar | cop }}</strong>
+          en intereses
+        </div>
+      </section>
+
+      <!-- KPI grid -->
+      <section class="grid">
+        <div class="clay-card is-tinted-mint kpi" (click)="irA('/prestamos')">
+          <div class="kpi-icon mint">
+            <ion-icon [icon]="iconos.walletOutline"></ion-icon>
+          </div>
+          <div class="kpi-label">Capital prestado</div>
+          <div class="kpi-value money gradient-mint">
+            <plata-counter [value]="r.totalCapitalPrestado" [money]="true"></plata-counter>
+          </div>
+          <div class="t-muted">{{ r.capitalRecuperado | cop }} recuperado</div>
+        </div>
+
+        <div class="clay-card is-tinted-coral kpi" (click)="irA('/prestamos')">
+          <div class="kpi-icon coral">
+            <ion-icon [icon]="iconos.cashOutline"></ion-icon>
+          </div>
+          <div class="kpi-label">En la calle</div>
+          <div class="kpi-value money gradient-coral">
+            <plata-counter [value]="r.capitalEnLaCalle" [money]="true"></plata-counter>
+          </div>
+          <div class="t-muted">capital sin recuperar</div>
+        </div>
+
+        <div class="clay-card is-tinted-sky kpi">
+          <div class="kpi-icon sky">
+            <ion-icon [icon]="iconos.receiptOutline"></ion-icon>
+          </div>
+          <div class="kpi-label">Total cobrado</div>
+          <div class="kpi-value money">
+            <plata-counter [value]="r.totalPagado" [money]="true"></plata-counter>
+          </div>
+          <div class="t-muted">capital + intereses</div>
+        </div>
+
+        <div class="clay-card is-tinted-amber kpi">
+          <div class="kpi-icon amber">
+            <ion-icon [icon]="iconos.alertCircleOutline"></ion-icon>
+          </div>
+          <div class="kpi-label">Saldo pendiente</div>
+          <div class="kpi-value money">
+            <plata-counter [value]="r.saldoTotalPendiente" [money]="true"></plata-counter>
+          </div>
+          <div class="t-muted">total por cobrar</div>
+        </div>
+      </section>
+
+      <!-- Estado de la cartera -->
+      <section class="clay-card is-soft fade-in-up">
+        <div class="row-head">
+          <h3 class="h-section">Estado de la cartera</h3>
+          <span class="chip slate">
+            <ion-icon [icon]="iconos.pieChartOutline"></ion-icon>
+            {{ r.prestamosActivos + r.prestamosPagados + r.prestamosEnMora + r.prestamosCancelados }} préstamos
+          </span>
+        </div>
+        <div class="estado-grid">
+          <div class="estado-item">
+            <span class="dot mint"></span>
+            <div>
+              <div class="t-soft">Activos</div>
+              <div class="estado-num"><plata-counter [value]="r.prestamosActivos"></plata-counter></div>
+            </div>
+          </div>
+          <div class="estado-item">
+            <span class="dot violet"></span>
+            <div>
+              <div class="t-soft">Pagados</div>
+              <div class="estado-num"><plata-counter [value]="r.prestamosPagados"></plata-counter></div>
+            </div>
+          </div>
+          <div class="estado-item">
+            <span class="dot rose pulse-glow"></span>
+            <div>
+              <div class="t-soft">En mora</div>
+              <div class="estado-num"><plata-counter [value]="r.prestamosEnMora"></plata-counter></div>
+            </div>
+          </div>
+          <div class="estado-item">
+            <span class="dot slate"></span>
+            <div>
+              <div class="t-soft">Cancelados</div>
+              <div class="estado-num"><plata-counter [value]="r.prestamosCancelados"></plata-counter></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cuotas en mora -->
+      <section *ngIf="r.cuotasMorosas?.length" class="clay-card is-tinted-rose alerta fade-in-up">
+        <div class="row-head">
+          <h3 class="h-section"><ion-icon [icon]="iconos.flame"></ion-icon> Cuotas en mora</h3>
+          <span class="chip rose">{{ r.cuotasMorosas.length }}</span>
+        </div>
+        <div class="lista">
+          <div class="lista-item clickable" *ngFor="let c of r.cuotasMorosas.slice(0, 5)" (click)="irA('/prestamos/' + c.prestamoId)">
+            <div>
+              <div class="lista-titulo">Cuota #{{ c.numeroCuota }}</div>
+              <div class="t-muted" *ngIf="c.clienteNombre">{{ c.clienteNombre }}</div>
+              <div class="t-muted">venció {{ c.fechaVencimiento | fechaRelativa }}</div>
+            </div>
+            <div class="lista-derecha">
+              <div class="money">{{ c.saldo | cop }}</div>
+              <plata-estado-chip [estado]="c.estado"></plata-estado-chip>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Próximos vencimientos -->
+      <section *ngIf="r.proximosVencimientos?.length" class="clay-card fade-in-up">
+        <div class="row-head">
+          <h3 class="h-section"><ion-icon [icon]="iconos.calendarOutline"></ion-icon> Próximos 7 días</h3>
+        </div>
+        <div class="lista">
+          <div class="lista-item clickable" *ngFor="let c of r.proximosVencimientos" (click)="irA('/prestamos/' + c.prestamoId)">
+            <div>
+              <div class="lista-titulo">Cuota #{{ c.numeroCuota }}</div>
+              <div class="t-muted" *ngIf="c.clienteNombre">{{ c.clienteNombre }}</div>
+              <div class="t-muted">{{ c.fechaVencimiento | fechaRelativa }}</div>
+            </div>
+            <div class="lista-derecha">
+              <div class="money">{{ c.saldo | cop }}</div>
+              <plata-estado-chip [estado]="c.estado"></plata-estado-chip>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Empty state si no hay nada -->
+      <section *ngIf="r.totalCapitalPrestado === 0" class="empty-state clay-card is-soft fade-in-up">
+        <ion-icon [icon]="iconos.sparklesOutline"></ion-icon>
+        <h3 class="h-section">Sin préstamos todavía</h3>
+        <p class="t-soft">Crea tu primer préstamo y vuelve aquí para ver tus métricas.</p>
+        <ion-button class="clay-btn is-primary" (click)="irA('/prestamos/nuevo')">
+          <ion-icon slot="start" [icon]="iconos.add"></ion-icon>
+          Nuevo préstamo
+        </ion-button>
+      </section>
+
+    </div>
+  </ng-container>
+</ion-content>

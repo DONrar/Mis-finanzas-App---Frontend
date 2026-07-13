@@ -1,0 +1,111 @@
+    <ion-header class="glass" [translucent]="true">
+      <ion-toolbar>
+        <div class="topbar">
+          <div class="brand">
+            <div class="brand-orb">
+              <ion-icon [icon]="iconos.person"></ion-icon>
+            </div>
+            <div>
+              <div class="t-soft">Hola,</div>
+              <ion-title>{{ portalData()?.nombreCompleto || 'Cargando...' }}</ion-title>
+            </div>
+          </div>
+          <ion-button class="clay-btn is-ghost" fill="clear" (click)="salir()">
+            <ion-icon slot="icon-only" [icon]="iconos.logOutOutline" color="danger"></ion-icon>
+          </ion-button>
+        </div>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content [fullscreen]="true">
+      <ion-refresher slot="fixed" (ionRefresh)="cargar($any($event))">
+        <ion-refresher-content></ion-refresher-content>
+      </ion-refresher>
+
+      <div class="container" *ngIf="cargando() && !portalData()">
+        <div class="skeleton skel-hero"></div>
+        <div class="skeleton skel-card"></div>
+        <div class="skeleton skel-card"></div>
+      </div>
+
+      <div class="container" *ngIf="error() && !portalData()">
+        <div class="clay-card is-tinted-rose fade-in-up">
+          <h2 class="h-section">Ups, algo pasó</h2>
+          <p class="t-soft">{{ error() }}</p>
+          <ion-button class="clay-btn is-primary" (click)="cargar()">Reintentar</ion-button>
+          <ion-button class="clay-btn is-ghost" (click)="salir()">Volver al Login</ion-button>
+        </div>
+      </div>
+
+      <ng-container *ngIf="portalData() as r">
+        <div class="container stagger">
+
+          <!-- Resumen Global -->
+          <section class="hero clay-card is-tinted-sky fade-in-up">
+            <div class="hero-meta">
+              <span class="chip sky">
+                <ion-icon [icon]="iconos.wallet"></ion-icon> Saldo Total Pendiente
+              </span>
+            </div>
+            <div class="hero-amount money gradient-sky">
+              <plata-counter [value]="r.saldoTotalPendiente" [money]="true"></plata-counter>
+            </div>
+            
+            <div class="hero-pending" style="margin-top: 16px;">
+              <ion-icon [icon]="iconos.checkmarkCircleOutline"></ion-icon>
+              Has abonado en total
+              <strong>{{ r.totalAbonado | cop }}</strong>
+            </div>
+          </section>
+
+          <!-- Empty state si no hay prestamos -->
+          <section *ngIf="!r.prestamos?.length" class="empty-state clay-card is-soft fade-in-up">
+            <ion-icon [icon]="iconos.leafOutline"></ion-icon>
+            <h3 class="h-section">Sin préstamos activos</h3>
+            <p class="t-soft">Actualmente no tienes préstamos registrados en tu cuenta.</p>
+          </section>
+
+          <!-- Lista de Prestamos -->
+          <ng-container *ngIf="r.prestamos?.length">
+            <h3 class="h-section" style="margin: 24px 0 16px 16px; color: var(--ion-color-light);">Tus Préstamos</h3>
+            
+            <section *ngFor="let p of r.prestamos" class="clay-card is-soft fade-in-up" style="margin-bottom: 20px;">
+              <div class="row-head" style="margin-bottom: 16px; border-bottom: 1px solid var(--border-light); padding-bottom: 12px;">
+                <div>
+                  <h3 class="h-section" style="margin:0;">Capital: {{ p.capital | cop }}</h3>
+                  <div class="t-muted">{{ p.numeroCuotas }} cuotas - {{ p.frecuencia | lowercase }}</div>
+                </div>
+                <plata-estado-chip [estado]="p.estado"></plata-estado-chip>
+              </div>
+
+              <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px;">
+                <div>
+                  <div class="t-muted" style="font-size: 12px;">Saldo pendiente</div>
+                  <div class="money" style="font-size: 18px; color: var(--ion-color-danger);">{{ p.saldoPendiente | cop }}</div>
+                </div>
+                <div>
+                  <div class="t-muted" style="font-size: 12px;">Total pagado</div>
+                  <div class="money" style="font-size: 18px; color: var(--ion-color-success);">{{ p.totalPagado | cop }}</div>
+                </div>
+              </div>
+
+              <h4 style="margin: 0 0 12px 0; font-size: 14px; color: var(--ion-color-medium);">Cronograma de Cuotas</h4>
+              
+              <div class="lista">
+                <div class="lista-item" *ngFor="let c of p.cuotas" style="padding: 10px 0;">
+                  <div>
+                    <div class="lista-titulo" style="font-size: 14px;">Cuota #{{ c.numeroCuota }}</div>
+                    <div class="t-muted" style="font-size: 12px;">Vence: {{ c.fechaVencimiento | date:'mediumDate' }}</div>
+                  </div>
+                  <div class="lista-derecha">
+                    <div class="money" style="font-size: 14px;">{{ c.montoTotal | cop }}</div>
+                    <plata-estado-chip [estado]="c.estado"></plata-estado-chip>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </ng-container>
+
+        </div>
+      </ng-container>
+    </ion-content>

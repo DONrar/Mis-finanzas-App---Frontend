@@ -1,0 +1,101 @@
+.container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 18px 40px;
+}
+
+ion-toolbar ion-title { font-size: 20px; font-weight: 800; padding-left: 18px; }
+
+.header-cta {
+  height: 36px;
+  margin-right: 12px;
+  --padding-top: 6px; --padding-bottom: 6px;
+  --padding-start: 14px; --padding-end: 14px;
+  font-size: 14px;
+}
+
+.searchbar {
+  --background: var(--plata-grey);
+  --border-radius: 12px;
+  --box-shadow: var(--card-shadow-sm);
+  --placeholder-color: var(--plata-text-muted);
+  --color: var(--plata-text-strong);
+  --icon-color: var(--plata-text-muted);
+  --clear-button-color: var(--plata-text-soft);
+  margin: 4px 14px 8px;
+  padding: 0 !important;
+}
+
+.lista {
+  display: flex; flex-direction: column; gap: 10px;
+}
+
+.cliente-card {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 16px;
+}
+
+.avatar {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  display: grid; place-items: center;
+  color: #222831;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  font-size: 15px;
+  background: linear-gradient(135deg, #00ADB5, #00cdd7);
+  box-shadow: 0 4px 14px rgba(0, 173, 181, 0.3);
+  flex-shrink: 0;
+}
+
+.info {
+  flex: 1; min-width: 0;
+}
+.nombre {
+  font-weight: 700;
+  color: var(--plata-text-strong);
+  margin-bottom: 4px;
+  letter-spacing: -0.01em;
+  font-size: 15px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.meta {
+  display: flex; gap: 6px; flex-wrap: wrap;
+  .chip {
+    font-size: 11px;
+    padding: 3px 8px;
+    ion-icon { font-size: 12px; }
+  }
+}
+
+.acciones {
+  display: flex; gap: 2px;
+}
+.icon-btn {
+  --color: var(--plata-text-soft);
+  --padding-start: 8px; --padding-end: 8px;
+  --background-hover: rgba(0, 173, 181, 0.12);
+  height: 36px; width: 36px;
+  &.danger { --color: var(--ion-color-danger); }
+}
+
+/* FAB */
+ion-fab { margin-bottom: 96px; margin-right: 8px; }
+ion-fab-button {
+  --background: linear-gradient(135deg, #00ADB5, #00cdd7);
+  --background-activated: #009199;
+  --color: #222831;
+  --box-shadow: 0 6px 20px rgba(0, 173, 181, 0.4);
+}
+.fab-pulse {
+  animation: pulse-glow 2.4s ease-in-out infinite;
+}
+
+@media (min-width: 768px) {
+  .container { max-width: 1040px; }
+  .lista {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+}

@@ -1,0 +1,160 @@
+<ion-header class="glass" [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/prestamos" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>Nuevo préstamo</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="container stagger" [formGroup]="form">
+
+    <!-- ===== Datos del préstamo ===== -->
+    <section class="clay-card is-soft">
+      <h3 class="h-section">¿A quién y cuánto?</h3>
+      <p class="t-soft">Selecciona el cliente y el capital. Luego ajusta tasa, cuotas y frecuencia.</p>
+
+      <ion-item lines="none" class="clay-field">
+        <ion-label position="stacked">Cliente *</ion-label>
+        <ion-select
+          formControlName="clienteId"
+          interface="action-sheet"
+          placeholder="Elige un cliente"
+          cancelText="Cancelar"
+          okText="Seleccionar">
+          <ion-select-option *ngFor="let c of clientes()" [value]="c.id">
+            {{ c.nombreCompleto }}{{ c.documento ? ' · ' + c.documento : '' }}
+          </ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <ion-item lines="none" class="clay-field">
+        <ion-label position="stacked">Capital (COP) *</ion-label>
+        <ion-input
+          formControlName="capital"
+          type="number"
+          inputmode="numeric"
+          placeholder="2.000.000">
+        </ion-input>
+      </ion-item>
+
+      <div class="grid-2">
+        <ion-item lines="none" class="clay-field">
+          <ion-label position="stacked">Tasa por periodo (%) *</ion-label>
+          <ion-input formControlName="tasaInteres" type="number" step="0.1"></ion-input>
+        </ion-item>
+
+        <ion-item lines="none" class="clay-field">
+          <ion-label position="stacked">N° de cuotas *</ion-label>
+          <ion-input formControlName="numeroCuotas" type="number"></ion-input>
+        </ion-item>
+      </div>
+
+      <ion-item lines="none" class="clay-field">
+        <ion-label position="stacked">Frecuencia *</ion-label>
+        <ion-select formControlName="frecuencia" interface="action-sheet">
+          <ion-select-option *ngFor="let f of frecuencias" [value]="f.value">
+            {{ f.label }} (cada {{ f.periodo }})
+          </ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <ion-item lines="none" class="clay-field">
+        <ion-label position="stacked">Tipo de interés *</ion-label>
+        <ion-select formControlName="tipoInteres" interface="action-sheet">
+          <ion-select-option *ngFor="let t of tipos" [value]="t.value">
+            {{ t.label }}
+          </ion-select-option>
+        </ion-select>
+      </ion-item>
+      <p class="hint">
+        <ion-icon name="flash-outline"></ion-icon>
+        {{ tipoInfo() }}
+      </p>
+
+      <div class="grid-2">
+        <ion-item lines="none" class="clay-field">
+          <ion-label position="stacked">Fecha de inicio *</ion-label>
+          <ion-input formControlName="fechaInicio" type="date"></ion-input>
+        </ion-item>
+
+        <ion-item lines="none" class="clay-field">
+          <ion-label position="stacked">1ª cuota (opcional)</ion-label>
+          <ion-input formControlName="fechaPrimeraCuota" type="date"></ion-input>
+        </ion-item>
+      </div>
+
+      <ion-item lines="none" class="clay-field">
+        <ion-label position="stacked">Observaciones</ion-label>
+        <ion-textarea formControlName="observaciones" autoGrow="true" rows="2"></ion-textarea>
+      </ion-item>
+    </section>
+
+    <!-- ===== SIMULACIÓN EN VIVO ===== -->
+    <section class="clay-card is-tinted-violet sim fade-in-up" *ngIf="simulacion() as sim">
+      <div class="sim-head">
+        <span class="chip violet">
+          <ion-icon name="sparkles"></ion-icon> Simulación en vivo
+        </span>
+        <span *ngIf="simulando()" class="t-muted">recalculando…</span>
+      </div>
+
+      <div class="sim-grid">
+        <div class="sim-cell">
+          <div class="t-muted">Cuota</div>
+          <div class="sim-val money gradient-violet">
+            <plata-counter [value]="cuotaSugerida()" [money]="true"></plata-counter>
+          </div>
+          <div class="t-muted">{{ form.value.frecuencia | lowercase }}</div>
+        </div>
+
+        <div class="sim-cell">
+          <div class="t-muted">Total a pagar</div>
+          <div class="sim-val money">
+            <plata-counter [value]="sim.totalAPagar" [money]="true"></plata-counter>
+          </div>
+          <div class="t-muted">{{ sim.numeroCuotas }} cuotas</div>
+        </div>
+
+        <div class="sim-cell highlight">
+          <div class="t-muted">Tu ganancia</div>
+          <div class="sim-val money gradient-mint">
+            <plata-counter [value]="sim.totalInteres" [money]="true"></plata-counter>
+          </div>
+          <div class="t-muted">interés total</div>
+        </div>
+      </div>
+
+      <details class="sim-cuotas" *ngIf="sim.cuotas?.length">
+        <summary>Ver cronograma completo</summary>
+        <div class="cronograma">
+          <div class="cron-row head">
+            <span>#</span><span>Vence</span><span>Capital</span><span>Interés</span><span>Total</span>
+          </div>
+          <div class="cron-row" *ngFor="let c of sim.cuotas">
+            <span>{{ c.numeroCuota }}</span>
+            <span>{{ c.fechaVencimiento }}</span>
+            <span>{{ c.montoCapital | cop }}</span>
+            <span>{{ c.montoInteres | cop }}</span>
+            <span class="strong">{{ c.montoTotal | cop }}</span>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <p *ngIf="error()" class="error-msg">{{ error() }}</p>
+
+    <!-- Acciones -->
+    <div class="cta-row">
+      <ion-button class="clay-btn is-ghost" routerLink="/prestamos">Cancelar</ion-button>
+      <ion-button class="clay-btn is-primary"
+                  (click)="guardar()"
+                  [disabled]="form.invalid || guardando()">
+        <ion-icon slot="start" name="checkmark-circle"></ion-icon>
+        Crear préstamo
+      </ion-button>
+    </div>
+
+  </div>
+</ion-content>

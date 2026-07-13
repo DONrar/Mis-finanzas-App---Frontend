@@ -1,0 +1,130 @@
+.container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 18px 40px;
+}
+
+ion-toolbar ion-title { font-size: 20px; font-weight: 800; padding-left: 18px; }
+
+.header-cta {
+  height: 36px;
+  margin-right: 12px;
+  --padding-top: 6px; --padding-bottom: 6px;
+  --padding-start: 14px; --padding-end: 14px;
+  font-size: 14px;
+}
+
+.seg {
+  --background: var(--plata-grey);
+  border-radius: 12px;
+  margin: 4px 14px 8px;
+  padding: 3px;
+  box-shadow: var(--card-shadow-sm);
+}
+ion-segment-button {
+  --background-checked: linear-gradient(135deg, #00ADB5, #00cdd7);
+  --color: var(--plata-text-soft);
+  --color-checked: #222831;
+  --indicator-color: transparent;
+  --border-radius: 10px;
+  border-radius: 10px;
+  min-height: 34px;
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: none;
+  letter-spacing: 0.01em;
+}
+
+/* Filtro por cliente */
+.filtro-cliente {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  font-size: 14px;
+  color: var(--plata-text);
+  ion-icon { color: var(--plata-teal); font-size: 20px; }
+  .link-btn {
+    margin-left: auto;
+    --color: var(--plata-teal);
+    text-transform: none;
+    font-weight: 700;
+  }
+}
+
+.lista {
+  display: flex; flex-direction: column; gap: 14px;
+}
+
+.prestamo-card {
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 16px;
+  position: relative; overflow: hidden;
+}
+
+.row {
+  display: flex; align-items: center;
+  &.top { justify-content: space-between; }
+  &.monto {
+    gap: 8px;
+    background: var(--plata-grey);
+    border-radius: 12px;
+    padding: 10px 12px;
+    border: 1px solid rgba(238, 238, 238, 0.04);
+    > div:not(.sep) { flex: 1; min-width: 0; }
+    .sep {
+      flex: 0 0 1px;
+      width: 1px;
+      align-self: stretch;
+      background: rgba(238, 238, 238, 0.08);
+      margin: 0 4px;
+    }
+    .t-muted { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .money { font-size: 14px; font-weight: 700; }
+    .capital { color: var(--plata-text-strong); }
+    .saldo   { color: var(--plata-coral); }
+  }
+  &.bottom {
+    gap: 8px; font-size: 13px;
+    ion-icon { color: var(--plata-teal); font-size: 16px; }
+    .proxima {
+      margin-left: auto;
+      font-weight: 700;
+      color: var(--plata-teal);
+      &.mora { color: var(--plata-rose); }
+    }
+  }
+}
+
+.cliente { display: flex; gap: 10px; align-items: center; min-width: 0; }
+.avatar {
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  display: grid; place-items: center;
+  color: #222831;
+  font-weight: 800;
+  font-size: 13px;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #00ADB5, #00cdd7);
+  box-shadow: 0 4px 12px rgba(0, 173, 181, 0.3);
+}
+.nombre {
+  font-weight: 700;
+  color: var(--plata-text-strong);
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  margin-bottom: 2px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+ion-fab { margin-bottom: 96px; margin-right: 8px; }
+ion-fab-button {
+  --background: linear-gradient(135deg, #00ADB5, #00cdd7);
+  --color: #222831;
+  --box-shadow: 0 6px 20px rgba(0, 173, 181, 0.4);
+}
+.fab-pulse { animation: pulse-glow 2.4s ease-in-out infinite; }
+
+@media (min-width: 900px) {
+  .container { max-width: 1040px; }
+  .lista { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+}

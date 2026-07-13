@@ -1,0 +1,105 @@
+.container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 18px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%;
+  padding: 6px 14px;
+}
+.brand {
+  display: flex; align-items: center; gap: 12px;
+  ion-title { padding: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+}
+.brand-orb {
+  width: 44px; height: 44px;
+  border-radius: 14px;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, #00ADB5, #00cdd7);
+  box-shadow: 0 6px 20px rgba(0, 173, 181, 0.35);
+  ion-icon { color: #222831; font-size: 22px; }
+}
+
+/* HERO */
+.hero {
+  padding: 22px;
+  position: relative; overflow: hidden;
+  &::before {
+    content: ''; position: absolute; top: -40px; right: -40px;
+    width: 160px; height: 160px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0, 173, 181, 0.15), transparent 60%);
+  }
+}
+.hero-meta {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.hero-amount {
+  font-size: 40px;
+  margin: 12px 0 6px;
+  letter-spacing: -0.03em;
+}
+.hero-pending {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 14px;
+  color: var(--plata-text);
+  ion-icon { font-size: 18px; color: var(--plata-teal); }
+  strong {
+    font-family: 'Space Grotesk', var(--ion-font-family);
+    color: var(--plata-teal);
+  }
+}
+
+/* Grid & Layout */
+.row-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+  ion-icon { vertical-align: -3px; margin-right: 4px; color: var(--plata-teal); }
+}
+
+/* Listas */
+.lista { display: flex; flex-direction: column; gap: 8px; }
+.lista-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 14px;
+  background: var(--plata-grey);
+  border-radius: 12px;
+  border: 1px solid rgba(238, 238, 238, 0.04);
+}
+.lista-titulo { font-weight: 700; color: var(--plata-text-strong); }
+.lista-derecha {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
+  .money { font-weight: 700; color: var(--plata-text-strong); }
+}
+
+/* Skeletons */
+.skel-hero {
+  height: 200px; border-radius: var(--card-radius); margin-bottom: 14px;
+}
+.skel-card {
+  height: 120px; border-radius: var(--card-radius);
+}
+
+/* Responsive desktop */
+@media (min-width: 768px) {
+  .container { max-width: 1040px; padding-top: 24px; }
+  .hero-amount { font-size: 52px; }
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 20px;
+  ion-icon {
+    font-size: 48px;
+    color: var(--plata-teal);
+    margin-bottom: 16px;
+  }
+}

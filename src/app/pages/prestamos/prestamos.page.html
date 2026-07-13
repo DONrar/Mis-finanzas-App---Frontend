@@ -1,0 +1,116 @@
+<ion-header class="glass" [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Préstamos</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="nuevo()" class="clay-btn is-primary header-cta">
+        <ion-icon slot="start" [icon]="iconos.add"></ion-icon>
+        Nuevo
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+
+  <ion-toolbar>
+    <ion-segment
+      class="seg"
+      [value]="filtroEstado()"
+      (ionChange)="cambiarFiltro($any($event).detail.value)"
+      scrollable="true">
+      <ion-segment-button value="TODOS"><ion-label>Todos</ion-label></ion-segment-button>
+      <ion-segment-button value="ACTIVO"><ion-label>Activos</ion-label></ion-segment-button>
+      <ion-segment-button value="EN_MORA"><ion-label>En mora</ion-label></ion-segment-button>
+      <ion-segment-button value="PAGADO"><ion-label>Pagados</ion-label></ion-segment-button>
+      <ion-segment-button value="CANCELADO"><ion-label>Cancelados</ion-label></ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="cargar($any($event))">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="container">
+    <!-- Filtro por cliente activo -->
+    <div *ngIf="clienteId" class="filtro-cliente glass-card fade-in-up">
+      <ion-icon [icon]="iconos.people"></ion-icon>
+      <span>Mostrando préstamos del cliente seleccionado</span>
+      <ion-button fill="clear" size="small" class="link-btn" (click)="limpiarFiltroCliente()">
+        Quitar filtro
+      </ion-button>
+    </div>
+
+    <!-- Empty state -->
+    <div *ngIf="!cargando() && prestamos().length === 0" class="empty-state clay-card is-soft fade-in-up">
+      <ion-icon [icon]="iconos.cash"></ion-icon>
+      <h3 class="h-section">Sin préstamos</h3>
+      <p class="t-soft">Crea uno nuevo para empezar.</p>
+      <ion-button class="clay-btn is-primary" (click)="nuevo()">
+        <ion-icon slot="start" [icon]="iconos.add"></ion-icon>
+        Nuevo préstamo
+      </ion-button>
+    </div>
+
+    <!-- Lista -->
+    <div class="lista stagger" *ngIf="prestamos().length">
+      <ng-container *ngFor="let p of prestamos(); trackBy: trackById">
+      <div
+        *ngIf="p"
+        class="prestamo-card clay-card is-pressable"
+        [ngClass]="tinteCard(p)"
+        (click)="abrir(p)">
+
+        <div class="row top">
+          <div class="cliente">
+            <div class="avatar">{{ iniciales(p.cliente?.nombreCompleto) }}</div>
+            <div>
+              <div class="nombre">{{ p.cliente?.nombreCompleto || 'Sin cliente' }}</div>
+              <div class="t-muted">
+                {{ p.numeroCuotas }} cuotas · {{ (p.frecuencia || '').toLowerCase() }} · {{ p.tasaInteres }}%
+              </div>
+            </div>
+          </div>
+          <plata-estado-chip [estado]="p.estado"></plata-estado-chip>
+        </div>
+
+        <div class="row monto">
+          <div>
+            <div class="t-muted">Capital</div>
+            <div class="money capital">{{ p.capital | cop }}</div>
+          </div>
+          <div class="sep"></div>
+          <div>
+            <div class="t-muted">Saldo</div>
+            <div class="money saldo">{{ p.saldoPendiente | cop }}</div>
+          </div>
+          <div class="sep"></div>
+          <div>
+            <div class="t-muted">Ganancia</div>
+            <div class="money money gradient-violet">{{ p.interesCobrado | cop }}</div>
+          </div>
+        </div>
+
+        <plata-progreso
+          [pagadas]="p.cuotasPagadas"
+          [total]="p.numeroCuotas"
+          [enMora]="p.estado === 'EN_MORA'">
+        </plata-progreso>
+
+        <div class="row bottom" *ngIf="p.proximaFechaVencimiento as next">
+          <ion-icon [icon]="iconos.calendar"></ion-icon>
+          <span class="t-soft">Próxima cuota</span>
+          <span class="proxima"
+                [class.mora]="p.estado === 'EN_MORA'">
+            {{ next | fechaRelativa }}
+          </span>
+        </div>
+      </div>
+      </ng-container>
+    </div>
+  </div>
+
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button class="fab-pulse" (click)="nuevo()">
+      <ion-icon [icon]="iconos.add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

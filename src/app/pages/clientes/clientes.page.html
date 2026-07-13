@@ -1,0 +1,80 @@
+<ion-header class="glass" [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Clientes</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="nuevo()" class="clay-btn is-primary header-cta">
+        <ion-icon slot="start" [icon]="iconos.add"></ion-icon>
+        Nuevo
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-searchbar
+      class="searchbar"
+      placeholder="Buscar por nombre..."
+      [debounce]="0"
+      [value]="busqueda"
+      (ionInput)="onBuscar($any($event).detail.value)">
+    </ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="cargar(busqueda, $any($event))">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="container">
+    <!-- Estado vacío -->
+    <div *ngIf="!cargando() && clientes().length === 0" class="empty-state clay-card is-soft fade-in-up">
+      <ion-icon [icon]="iconos.peopleOutline"></ion-icon>
+      <h3 class="h-section">{{ busqueda ? 'Sin resultados' : 'Aún no tienes clientes' }}</h3>
+      <p class="t-soft">
+        {{ busqueda
+            ? 'Prueba con otro nombre.'
+            : 'Crea el primero para empezar a registrar préstamos.' }}
+      </p>
+      <ion-button *ngIf="!busqueda" class="clay-btn is-primary" (click)="nuevo()">
+        <ion-icon slot="start" [icon]="iconos.add"></ion-icon>
+        Crear cliente
+      </ion-button>
+    </div>
+
+    <!-- Lista -->
+    <div class="lista stagger" *ngIf="clientes().length">
+      <div
+        class="cliente-card clay-card is-soft is-pressable"
+        *ngFor="let c of clientes(); trackBy: trackById"
+        (click)="irAPrestamosDe(c)">
+        <div class="avatar" [style.background]="gradiente(c.id)">
+          {{ iniciales(c.nombreCompleto) }}
+        </div>
+        <div class="info">
+          <div class="nombre">{{ c.nombreCompleto }}</div>
+          <div class="meta">
+            <span *ngIf="c.documento" class="chip slate">
+              <ion-icon [icon]="iconos.documentTextOutline"></ion-icon>{{ c.documento }}
+            </span>
+            <span *ngIf="c.telefono" class="chip violet">
+              <ion-icon [icon]="iconos.callOutline"></ion-icon>{{ c.telefono }}
+            </span>
+          </div>
+        </div>
+        <div class="acciones">
+          <ion-button fill="clear" class="icon-btn" (click)="editar(c); $event.stopPropagation()">
+            <ion-icon slot="icon-only" [icon]="iconos.pencilOutline"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" class="icon-btn danger" (click)="eliminar(c, $event)">
+            <ion-icon slot="icon-only" [icon]="iconos.trashOutline"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button class="fab-pulse" (click)="nuevo()">
+      <ion-icon [icon]="iconos.add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

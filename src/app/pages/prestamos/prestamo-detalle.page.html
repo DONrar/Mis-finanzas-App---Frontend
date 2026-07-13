@@ -1,0 +1,159 @@
+<ion-header class="glass" [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/prestamos" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>Detalle</ion-title>
+    <ion-buttons slot="end" *ngIf="prestamo() as p">
+      <ion-button *ngIf="p.estado !== 'CANCELADO' && p.estado !== 'PAGADO'"
+                  (click)="cancelarPrestamo()" class="header-action">
+        <ion-icon slot="icon-only" name="close-circle"></ion-icon>
+      </ion-button>
+      <ion-button (click)="eliminar()" class="header-action danger">
+        <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" *ngIf="prestamo() as p">
+  <ion-refresher slot="fixed" (ionRefresh)="cargar($any($event))">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="container stagger">
+    <!-- ====== HERO ====== -->
+    <section class="clay-card hero-card is-tinted-violet fade-in-up">
+      <div class="hero-top">
+        <div class="cliente">
+          <div class="avatar">{{ iniciales(p.cliente.nombreCompleto) }}</div>
+          <div>
+            <div class="nombre">{{ p.cliente.nombreCompleto }}</div>
+            <div class="t-soft" *ngIf="p.cliente.telefono">{{ p.cliente.telefono }}</div>
+          </div>
+        </div>
+        <plata-estado-chip [estado]="p.estado"></plata-estado-chip>
+      </div>
+
+      <div class="hero-monto">
+        <div class="t-muted">Saldo pendiente</div>
+        <div class="money gradient-violet hero-amount">
+          <plata-counter [value]="p.saldoPendiente" [money]="true"></plata-counter>
+        </div>
+      </div>
+
+      <plata-progreso
+        [pagadas]="p.cuotasPagadas"
+        [total]="p.numeroCuotas"
+        [enMora]="p.estado === 'EN_MORA'">
+      </plata-progreso>
+    </section>
+
+    <!-- ====== INFO ECONÓMICA ====== -->
+    <section class="grid-info">
+      <div class="info-card clay-card is-tinted-mint">
+        <div class="t-muted">Capital</div>
+        <div class="money gradient-mint val">{{ p.capital | cop }}</div>
+      </div>
+      <div class="info-card clay-card is-tinted-coral">
+        <div class="t-muted">Interés total</div>
+        <div class="money gradient-coral val">{{ p.totalInteres | cop }}</div>
+      </div>
+      <div class="info-card clay-card is-tinted-sky">
+        <div class="t-muted">Total a pagar</div>
+        <div class="money val">{{ p.totalAPagar | cop }}</div>
+      </div>
+      <div class="info-card clay-card is-tinted-amber">
+        <div class="t-muted">Ya cobrado</div>
+        <div class="money val">{{ p.totalPagado | cop }}</div>
+      </div>
+    </section>
+
+    <!-- ====== Detalles ====== -->
+    <section class="clay-card is-soft">
+      <h3 class="h-section">Condiciones</h3>
+      <div class="cond-grid">
+        <div><div class="t-muted">Tasa</div><div class="strong">{{ p.tasaInteres }}% por {{ p.frecuencia.toLowerCase() }}</div></div>
+        <div><div class="t-muted">Cuotas</div><div class="strong">{{ p.numeroCuotas }}</div></div>
+        <div><div class="t-muted">Frecuencia</div><div class="strong">{{ p.frecuencia | titlecase }}</div></div>
+        <div><div class="t-muted">Tipo</div>
+          <div class="strong">{{ p.tipoInteres === 'FIJO_SOBRE_CAPITAL' ? 'Fijo s/ capital' : 'Sobre saldo' }}</div>
+        </div>
+        <div><div class="t-muted">Inicio</div><div class="strong">{{ p.fechaInicio }}</div></div>
+        <div><div class="t-muted">1ª cuota</div><div class="strong">{{ p.fechaPrimeraCuota }}</div></div>
+      </div>
+      <div class="obs" *ngIf="p.observaciones">
+        <ion-icon name="document-text-outline"></ion-icon>
+        <span>{{ p.observaciones }}</span>
+      </div>
+    </section>
+
+    <!-- ====== Cuotas / Pagos tabs ====== -->
+    <ion-segment [value]="pestana()"
+                 (ionChange)="pestana.set($any($event).detail.value)"
+                 class="seg">
+      <ion-segment-button value="cuotas">
+        <ion-label>Cronograma ({{ p.cuotas?.length || 0 }})</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="pagos">
+        <ion-label>Pagos ({{ pagos().length }})</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+
+    <!-- Cuotas -->
+    <section *ngIf="pestana() === 'cuotas'" class="lista">
+      <div *ngFor="let c of p.cuotas; trackBy: trackCuota"
+           class="cuota-card clay-card is-soft"
+           [class.is-pagada]="c.estado === 'PAGADA'"
+           [class.is-mora]="c.estado === 'EN_MORA'">
+        <div class="num">{{ c.numeroCuota }}</div>
+        <div class="info">
+          <div class="venc">Vence {{ c.fechaVencimiento }}</div>
+          <div class="t-muted">cap {{ c.montoCapital | cop }} · int {{ c.montoInteres | cop }}</div>
+        </div>
+        <div class="right">
+          <div class="money total">{{ c.montoTotal | cop }}</div>
+          <plata-estado-chip [estado]="c.estado"></plata-estado-chip>
+          <div *ngIf="c.montoPagado > 0 && c.estado !== 'PAGADA'" class="t-muted">
+            abonado {{ c.montoPagado | cop }}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pagos -->
+    <section *ngIf="pestana() === 'pagos'" class="lista">
+      <div *ngIf="pagos().length === 0" class="empty-state clay-card is-soft fade-in-up">
+        <ion-icon name="receipt-outline"></ion-icon>
+        <h3 class="h-section">Sin pagos aún</h3>
+        <p class="t-soft">Registra el primer abono usando el botón flotante.</p>
+      </div>
+      <div *ngFor="let pago of pagos(); trackBy: trackPago" class="pago-card clay-card is-soft">
+        <div class="metodo">{{ metodoEmoji(pago.metodoPago) }}</div>
+        <div class="info">
+          <div class="venc">{{ pago.metodoPago | titlecase }}</div>
+          <div class="t-muted">{{ pago.fechaPago }} · cap {{ pago.montoCapital | cop }} · int {{ pago.montoInteres | cop }}</div>
+          <div *ngIf="pago.referencia" class="t-muted">Ref: {{ pago.referencia }}</div>
+        </div>
+        <div class="right">
+          <div class="money gradient-violet total">{{ pago.monto | cop }}</div>
+          <div class="acciones-pago">
+            <ion-button fill="clear" class="edit-btn" (click)="editarPago(pago, $event)">
+              <ion-icon slot="icon-only" name="pencil-outline"></ion-icon>
+            </ion-button>
+            <ion-button fill="clear" class="anular-btn" (click)="anularPago(pago, $event)">
+              <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+            </ion-button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed"
+           *ngIf="p.estado !== 'CANCELADO' && p.estado !== 'PAGADO'">
+    <ion-fab-button class="fab-pulse" (click)="registrarPago()">
+      <ion-icon name="cash"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

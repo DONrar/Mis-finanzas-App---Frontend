@@ -1,0 +1,77 @@
+.form { padding: 16px; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+
+ion-item { --background: transparent; --inner-padding-end: 0; }
+
+.resumen {
+  text-align: center;
+  padding: 20px;
+  .saldo { font-size: 30px; margin: 6px 0; letter-spacing: -0.02em; }
+  .t-muted { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+}
+
+.sugerencia {
+  padding: 14px 16px;
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .venc { font-weight: 700; color: var(--plata-text-strong); font-size: 14px; }
+  .right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .sugerido { font-weight: 800; font-size: 17px; color: var(--plata-teal); }
+}
+
+.metodos-label {
+  display: block;
+  margin: 16px 4px 8px;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--plata-text);
+}
+
+.metodos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.metodo-card {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 12px 8px;
+  border-radius: 12px;
+  background: var(--plata-grey);
+  border: 1px solid rgba(238, 238, 238, 0.06);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--plata-text);
+  cursor: pointer;
+  transition: transform 200ms cubic-bezier(.2,.9,.3,1.2),
+              box-shadow 200ms ease, background 200ms ease,
+              border-color 200ms ease;
+  .emoji { font-size: 22px; line-height: 1; }
+  &:active { transform: scale(0.96); }
+  &:hover {
+    border-color: rgba(0, 173, 181, 0.2);
+  }
+  &.selected {
+    background: rgba(0, 173, 181, 0.12);
+    color: var(--plata-teal-soft);
+    border-color: rgba(0, 173, 181, 0.35);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0, 173, 181, 0.2);
+  }
+}
+
+.error-msg {
+  color: #ec7063;
+  background: rgba(231, 76, 60, 0.1);
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 14px;
+  border: 1px solid rgba(231, 76, 60, 0.15);
+}
+
+.footer-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  padding: 8px 14px;
+}

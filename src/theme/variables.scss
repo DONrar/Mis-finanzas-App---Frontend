@@ -1,2 +1,97 @@
-// For information on how to create your own theme, please refer to:
-// https://ionicframework.com/docs/theming/
+/* =====================================================================
+   Plata — Dark Theme
+   Palette: #222831 · #393E46 · #00ADB5 · #EEEEEE
+   ===================================================================== */
+
+:root {
+  // ===== Paleta principal =====
+  --plata-dark:       #222831;
+  --plata-grey:       #393E46;
+  --plata-teal:       #00ADB5;
+  --plata-light:      #EEEEEE;
+  --plata-teal-soft:  #00cdd7;
+  --plata-teal-muted: rgba(0, 173, 181, 0.25);
+
+  // ===== Superficies =====
+  --plata-surface:    #2c3440;
+  --plata-surface-2:  #333a47;
+  --plata-surface-3:  #3d4552;
+
+  // ===== Tipografia =====
+  --plata-text-strong: #EEEEEE;
+  --plata-text:        #c4c9d2;
+  --plata-text-soft:   #8b929e;
+  --plata-text-muted:  #5a6172;
+
+  // ===== Acento semánticos =====
+  --plata-mint:     #2ecc71;
+  --plata-coral:    #e74c3c;
+  --plata-amber:    #f39c12;
+  --plata-rose:     #e74c3c;
+  --plata-sky:      #3498db;
+
+  // ===== Card system =====
+  --card-bg:        #2c3440;
+  --card-bg-hover:  #333a47;
+  --card-radius:    16px;
+  --card-radius-sm: 12px;
+  --card-radius-lg: 20px;
+
+  --card-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.3),
+    0 6px 20px rgba(0, 0, 0, 0.15);
+  --card-shadow-sm:
+    0 1px 4px rgba(0, 0, 0, 0.25);
+  --card-shadow-hover:
+    0 4px 16px rgba(0, 0, 0, 0.35),
+    0 8px 30px rgba(0, 0, 0, 0.2);
+
+  // ===== Ionic core overrides =====
+  --ion-color-primary: #00ADB5;
+  --ion-color-primary-rgb: 0, 173, 181;
+  --ion-color-primary-contrast: #222831;
+  --ion-color-primary-contrast-rgb: 34, 40, 49;
+  --ion-color-primary-shade: #009199;
+  --ion-color-primary-tint: #1ab8bf;
+
+  --ion-color-secondary: #2ecc71;
+  --ion-color-secondary-rgb: 46, 204, 113;
+  --ion-color-secondary-contrast: #222831;
+  --ion-color-secondary-contrast-rgb: 34, 40, 49;
+  --ion-color-secondary-shade: #28b463;
+  --ion-color-secondary-tint: #43d17f;
+
+  --ion-color-tertiary: #3498db;
+  --ion-color-tertiary-rgb: 52, 152, 219;
+  --ion-color-tertiary-contrast: #ffffff;
+  --ion-color-tertiary-contrast-rgb: 255, 255, 255;
+  --ion-color-tertiary-shade: #2e86c1;
+  --ion-color-tertiary-tint: #48a2df;
+
+  --ion-color-success: #2ecc71;
+  --ion-color-success-rgb: 46, 204, 113;
+  --ion-color-success-contrast: #222831;
+  --ion-color-warning: #f39c12;
+  --ion-color-warning-rgb: 243, 156, 18;
+  --ion-color-warning-contrast: #222831;
+  --ion-color-danger: #e74c3c;
+  --ion-color-danger-rgb: 231, 76, 60;
+  --ion-color-danger-contrast: #ffffff;
+
+  --ion-background-color: #222831;
+  --ion-background-color-rgb: 34, 40, 49;
+  --ion-text-color: #EEEEEE;
+  --ion-text-color-rgb: 238, 238, 238;
+
+  --ion-toolbar-background: #222831;
+  --ion-toolbar-color: #EEEEEE;
+
+  --ion-tab-bar-background: #393E46;
+  --ion-tab-bar-color: #8b929e;
+  --ion-tab-bar-color-selected: #00ADB5;
+
+  --ion-item-background: transparent;
+
+  --ion-font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont,
+    'Segoe UI', Roboto, sans-serif;
+}

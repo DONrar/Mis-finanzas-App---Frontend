@@ -1,37 +1,426 @@
-/*
- * App Global CSS
- * ----------------------------------------------------------------------------
- * Put style rules here that you want to apply globally. These styles are for
- * the entire app and not just one component. Additionally, this file can be
- * used as an entry point to import other CSS/Sass files to be included in the
- * output CSS.
- * For more information on global stylesheets, visit the documentation:
- * https://ionicframework.com/docs/layout/global-stylesheets
- */
+/* =====================================================================
+   Plata — Global stylesheet (Dark Theme)
+   Palette: #222831 · #393E46 · #00ADB5 · #EEEEEE
+   ===================================================================== */
 
-/* Core CSS required for Ionic components to work properly */
-@import "@ionic/angular/css/core.css";
+@import '@ionic/angular/css/core.css';
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+@import '@ionic/angular/css/display.css';
 
-/* Basic CSS for apps built with Ionic */
-@import "@ionic/angular/css/normalize.css";
-@import "@ionic/angular/css/structure.css";
-@import "@ionic/angular/css/typography.css";
-@import "@ionic/angular/css/display.css";
+@import '@ionic/angular/css/padding.css';
+@import '@ionic/angular/css/float-elements.css';
+@import '@ionic/angular/css/text-alignment.css';
+@import '@ionic/angular/css/text-transformation.css';
+@import '@ionic/angular/css/flex-utils.css';
 
-/* Optional CSS utils that can be commented out */
-@import "@ionic/angular/css/padding.css";
-@import "@ionic/angular/css/float-elements.css";
-@import "@ionic/angular/css/text-alignment.css";
-@import "@ionic/angular/css/text-transformation.css";
-@import "@ionic/angular/css/flex-utils.css";
+/* Tipografia */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap');
 
-/**
- * Ionic Dark Mode
- * -----------------------------------------------------
- * For more info, please see:
- * https://ionicframework.com/docs/theming/dark-mode
- */
+/* =====================================================================
+   Background & Base
+   ===================================================================== */
+ion-app,
+ion-content {
+  --background: #222831;
+}
 
-/* @import "@ionic/angular/css/palettes/dark.always.css"; */
-/* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import '@ionic/angular/css/palettes/dark.system.css';
+ion-app {
+  background: #222831;
+}
+
+ion-content::part(background) {
+  background: #222831;
+}
+
+ion-content::part(scroll) {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--ion-font-family);
+  color: var(--plata-text-strong);
+  background: #222831;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* =====================================================================
+   Toolbars / Headers
+   ===================================================================== */
+ion-header.glass {
+  &::after { display: none; }
+}
+ion-header.glass ion-toolbar {
+  --background: rgba(34, 40, 49, 0.95);
+  --border-width: 0;
+  --min-height: 56px;
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+  border-bottom: 1px solid rgba(238, 238, 238, 0.06);
+}
+ion-toolbar ion-title {
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: -0.01em;
+  color: var(--plata-text-strong);
+}
+
+/* =====================================================================
+   Tab bar
+   ===================================================================== */
+ion-tab-bar.glass-tabs {
+  --background: transparent;
+  --border: 0;
+  position: fixed;
+  bottom: 14px;
+  left: 14px;
+  right: 14px;
+  width: auto;
+  height: 70px;
+  border-radius: 18px;
+  padding: 6px;
+  background: #393E46;
+  border: 1px solid rgba(238, 238, 238, 0.06);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+
+  ion-tab-button {
+    --background: transparent;
+    --color: var(--plata-text-soft);
+    --color-selected: var(--plata-teal);
+    --ripple-color: transparent;
+    border-radius: 14px;
+    transition: background 200ms ease, transform 200ms ease;
+
+    ion-icon { font-size: 22px; transition: transform 280ms cubic-bezier(.2,.9,.3,1.4); }
+    ion-label { font-weight: 600; font-size: 11px; letter-spacing: 0.2px; }
+
+    &.tab-selected {
+      background: rgba(0, 173, 181, 0.12);
+      ion-icon { transform: translateY(-2px) scale(1.1); }
+    }
+    &:active { transform: scale(0.95); }
+  }
+}
+
+/* espacio para el tab bar flotante */
+ion-content { --padding-bottom: 100px; }
+
+/* =====================================================================
+   Cards
+   ===================================================================== */
+.clay-card {
+  background: var(--card-bg);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+  padding: 18px;
+  position: relative;
+  border: 1px solid rgba(238, 238, 238, 0.04);
+  transition: transform 280ms cubic-bezier(.2,.9,.3,1.1),
+              box-shadow 280ms ease,
+              background 200ms ease;
+}
+.clay-card.is-soft {
+  background: var(--card-bg);
+  box-shadow: var(--card-shadow-sm);
+}
+.clay-card.is-pressable {
+  cursor: pointer;
+  &:hover {
+    background: var(--card-bg-hover);
+    box-shadow: var(--card-shadow-hover);
+    transform: translateY(-2px);
+  }
+  &:active {
+    transform: scale(0.98);
+    box-shadow: var(--card-shadow-sm);
+  }
+}
+/* Tinted cards: subtle color background tints for dark theme */
+.clay-card.is-tinted-violet { background: linear-gradient(140deg, #2d2a3e, #2c3440); }
+.clay-card.is-tinted-mint   { background: linear-gradient(140deg, #243530, #2c3440); }
+.clay-card.is-tinted-coral  { background: linear-gradient(140deg, #3a2a2a, #2c3440); }
+.clay-card.is-tinted-amber  { background: linear-gradient(140deg, #3a3425, #2c3440); }
+.clay-card.is-tinted-sky    { background: linear-gradient(140deg, #24303a, #2c3440); }
+.clay-card.is-tinted-rose   { background: linear-gradient(140deg, #3a2a2d, #2c3440); }
+
+/* Botones */
+.clay-btn {
+  --background: var(--plata-grey);
+  --background-hover: var(--plata-surface-3);
+  --background-activated: var(--plata-surface);
+  --color: var(--plata-text-strong);
+  --border-radius: 12px;
+  --box-shadow: var(--card-shadow-sm);
+  --padding-top: 12px;
+  --padding-bottom: 12px;
+  --padding-start: 20px;
+  --padding-end: 20px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+.clay-btn.is-primary {
+  --background: linear-gradient(135deg, #00ADB5 0%, #00cdd7 100%);
+  --color: #222831;
+  --box-shadow: 0 4px 16px rgba(0, 173, 181, 0.35);
+}
+.clay-btn.is-primary:hover {
+  --box-shadow: 0 6px 24px rgba(0, 173, 181, 0.5);
+}
+.clay-btn.is-mint {
+  --background: linear-gradient(135deg, #2ecc71 0%, #55d98d 100%);
+  --color: #222831;
+  --box-shadow: 0 4px 16px rgba(46, 204, 113, 0.3);
+}
+.clay-btn.is-coral {
+  --background: linear-gradient(135deg, #e74c3c 0%, #ec7063 100%);
+  --color: #ffffff;
+  --box-shadow: 0 4px 16px rgba(231, 76, 60, 0.3);
+}
+.clay-btn.is-ghost {
+  --background: rgba(238, 238, 238, 0.06);
+  --color: var(--plata-teal);
+  --box-shadow: none;
+  border: 1px solid rgba(0, 173, 181, 0.2);
+  border-radius: 12px;
+}
+.clay-btn.is-ghost:hover {
+  --background: rgba(0, 173, 181, 0.1);
+}
+
+/* Glass card */
+.glass-card {
+  background: var(--plata-grey);
+  border: 1px solid rgba(238, 238, 238, 0.06);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+  padding: 16px;
+}
+
+/* Pills / chips */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: rgba(238, 238, 238, 0.06);
+  border: 1px solid rgba(238, 238, 238, 0.08);
+  color: var(--plata-text);
+}
+.chip.violet { background: rgba(0, 173, 181, 0.12); color: var(--plata-teal-soft); border-color: rgba(0, 173, 181, 0.15); }
+.chip.mint   { background: rgba(46, 204, 113, 0.12); color: #55d98d; border-color: rgba(46, 204, 113, 0.15); }
+.chip.amber  { background: rgba(243, 156, 18, 0.12); color: #f5b041; border-color: rgba(243, 156, 18, 0.15); }
+.chip.rose   { background: rgba(231, 76, 60, 0.12);  color: #ec7063; border-color: rgba(231, 76, 60, 0.15); }
+.chip.sky    { background: rgba(52, 152, 219, 0.12);  color: #5dade2; border-color: rgba(52, 152, 219, 0.15); }
+.chip.slate  { background: rgba(238, 238, 238, 0.06); color: var(--plata-text-soft); border-color: rgba(238, 238, 238, 0.08); }
+
+/* Tipografia */
+.h-display {
+  font-family: 'Space Grotesk', var(--ion-font-family);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-size: 32px;
+  color: var(--plata-text-strong);
+}
+.h-section {
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: -0.01em;
+  color: var(--plata-text-strong);
+}
+.t-muted { color: var(--plata-text-muted); font-size: 13px; }
+.t-soft  { color: var(--plata-text-soft); font-size: 14px; }
+
+/* Numeros monetarios */
+.money {
+  font-family: 'Space Grotesk', var(--ion-font-family);
+  font-weight: 700;
+  font-feature-settings: 'tnum' 1;
+  letter-spacing: -0.01em;
+  color: var(--plata-text-strong);
+}
+.money.gradient-violet {
+  background: linear-gradient(135deg, #00ADB5, #00cdd7);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.money.gradient-mint {
+  background: linear-gradient(135deg, #2ecc71, #55d98d);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.money.gradient-coral {
+  background: linear-gradient(135deg, #e74c3c, #ec7063);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Inputs */
+.clay-field {
+  --background: var(--plata-grey) !important;
+  --border-radius: 12px;
+  --padding-start: 14px;
+  --padding-end: 14px;
+  --highlight-color-focused: var(--plata-teal);
+  border-radius: 12px;
+  border: 1px solid rgba(238, 238, 238, 0.08);
+  margin-bottom: 10px;
+  box-shadow: none;
+}
+.clay-field:focus-within {
+  border-color: rgba(0, 173, 181, 0.4);
+}
+ion-input.clay-field-native, ion-textarea.clay-field-native, ion-select.clay-field-native {
+  --background: transparent;
+  --color: var(--plata-text-strong);
+  --placeholder-color: var(--plata-text-muted);
+  --placeholder-opacity: 1;
+}
+
+/* ion-item inside forms */
+ion-item {
+  --background: transparent;
+  --color: var(--plata-text-strong);
+}
+ion-label {
+  color: var(--plata-text-soft) !important;
+}
+ion-input, ion-textarea, ion-select {
+  --color: var(--plata-text-strong) !important;
+  --placeholder-color: var(--plata-text-muted) !important;
+  color: var(--plata-text-strong) !important;
+}
+
+/* Spinner */
+ion-spinner { --color: var(--plata-teal); }
+
+/* Modal sheet */
+ion-modal {
+  --backdrop-opacity: 0.6;
+  --background: transparent;
+  --border-radius: 20px;
+}
+ion-modal::part(content) {
+  border-radius: 20px;
+  background: var(--plata-dark);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+ion-modal::part(handle) {
+  background: var(--plata-text-muted);
+}
+
+/* =====================================================================
+   Animations
+   ===================================================================== */
+@keyframes float-soft {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-4px); }
+}
+.float-soft { animation: float-soft 5s ease-in-out infinite; }
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(0, 173, 181, 0.35); }
+  50%      { box-shadow: 0 0 0 12px rgba(0, 173, 181, 0); }
+}
+.pulse-glow { animation: pulse-glow 2.4s ease-in-out infinite; }
+
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-in-up {
+  animation: fade-in-up 400ms cubic-bezier(.2,.9,.3,1.05) both;
+}
+.stagger > * { animation: fade-in-up 400ms cubic-bezier(.2,.9,.3,1.05) both; }
+.stagger > *:nth-child(1) { animation-delay: 30ms; }
+.stagger > *:nth-child(2) { animation-delay: 80ms; }
+.stagger > *:nth-child(3) { animation-delay: 130ms; }
+.stagger > *:nth-child(4) { animation-delay: 180ms; }
+.stagger > *:nth-child(5) { animation-delay: 230ms; }
+.stagger > *:nth-child(6) { animation-delay: 280ms; }
+.stagger > *:nth-child(7) { animation-delay: 330ms; }
+.stagger > *:nth-child(8) { animation-delay: 380ms; }
+.stagger > *:nth-child(9) { animation-delay: 430ms; }
+.stagger > *:nth-child(10) { animation-delay: 480ms; }
+
+@keyframes shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, #2c3440 0%, #393E46 50%, #2c3440 100%);
+  background-size: 800px 100%;
+  animation: shimmer 1.4s linear infinite;
+  border-radius: 12px;
+}
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  ion-icon {
+    font-size: 56px;
+    color: var(--plata-teal);
+    margin-bottom: 12px;
+    animation: float-soft 5s ease-in-out infinite;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .float-soft, .pulse-glow, .fade-in-up, .stagger > *, .skeleton {
+    animation: none !important;
+  }
+}
+
+/* Scrollbar dark */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(238, 238, 238, 0.12);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(238, 238, 238, 0.2);
+}
+
+/* ion-back-button */
+ion-back-button {
+  --color: var(--plata-text-soft);
+}
+
+/* Action sheet / alerts dark */
+ion-action-sheet {
+  --background: var(--plata-grey);
+  --color: var(--plata-text-strong);
+  --button-background: var(--plata-grey);
+  --button-color: var(--plata-text-strong);
+}
+ion-alert {
+  --background: var(--plata-grey);
+  --color: var(--plata-text-strong);
+}
+
+/* Ocultar botones de incremento/decremento en inputs number */
+ion-input[type="number"] {
+  &::part(native) {
+    -moz-appearance: textfield;
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  }
+}
+
