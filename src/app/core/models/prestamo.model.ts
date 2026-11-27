@@ -51,4 +51,6 @@ export interface PrestamoRequest {
   fechaInicio: string;
   fechaPrimeraCuota?: string;
   observaciones?: string;
+  /** Opcional: cuenta líquida de la que sale el dinero (crea un gasto en Finanzas). */
+  cuentaOrigenId?: number;
 }

@@ -1,9 +1,10 @@
+import { hoyLocal } from 'src/app/core/utils/fecha.util';
 import { ChangeDetectionStrategy, Component, Input, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   IonButton, IonButtons, IonContent, IonFooter, IonHeader, IonIcon, IonInput,
-  IonItem, IonLabel, IonTextarea, IonTitle, IonToolbar,
+  IonItem, IonLabel, IonSelect, IonSelectOption, IonTextarea, IonTitle, IonToolbar,
   ModalController,
 } from '@ionic/angular/standalone';
 
@@ -12,6 +13,8 @@ import { Pago } from 'src/app/core/models/pago.model';
 import { Prestamo, Cuota } from 'src/app/core/models/prestamo.model';
 import { METODOS_PAGO, MetodoPago } from 'src/app/core/models/enums';
 import { CopPipe } from 'src/app/shared/pipes/cop.pipe';
+import { FinanzasService } from 'src/app/core/services/finanzas.service';
+import { Cuenta, emojiTipoCuenta } from 'src/app/core/models/finanzas.model';
 
 @Component({
   selector: 'app-pago-form-modal',
@@ -20,7 +23,7 @@ import { CopPipe } from 'src/app/shared/pipes/cop.pipe';
   imports: [
     CommonModule, ReactiveFormsModule,
     IonButton, IonButtons, IonContent, IonFooter, IonHeader, IonIcon, IonInput,
-    IonItem, IonLabel, IonTextarea, IonTitle, IonToolbar,
+    IonItem, IonLabel, IonSelect, IonSelectOption, IonTextarea, IonTitle, IonToolbar,
     CopPipe,
   ],
   template: `
@@ -98,6 +101,23 @@ import { CopPipe } from 'src/app/shared/pipes/cop.pipe';
           </ion-item>
         </div>
 
+        <!-- Vincular con Finanzas: solo al registrar, no al editar (ver PagoService.modificar) -->
+        <div class="clay-card is-soft" *ngIf="!pagoExistente">
+          <ion-item lines="none" class="clay-field">
+            <ion-label position="stacked">¿A qué cuenta entró este dinero? (opcional)</ion-label>
+            <ion-select formControlName="cuentaDestinoId" interface="action-sheet" placeholder="No registrar en Finanzas">
+              <ion-select-option *ngFor="let c of cuentasLiquidas()" [value]="c.id">
+                {{ emojiTipoCuenta(c.tipo) }} {{ c.nombre }}
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+          <p class="hint">Si eliges una cuenta, este abono también sumará a tu disponible en Finanzas.</p>
+          <p class="hint" *ngIf="!cuentasLiquidas().length">Crea una cuenta en Finanzas para poder vincular tus abonos.</p>
+        </div>
+        <p class="hint vinculado" *ngIf="pagoExistente?.movimientoFinancieroId">
+          🔗 Este pago está vinculado a un movimiento en Finanzas. Para cambiarlo, edítalo directamente ahí.
+        </p>
+
         <p *ngIf="error()" class="error-msg">{{ error() }}</p>
       </form>
     </ion-content>
@@ -122,18 +142,22 @@ export class PagoFormModal implements OnInit {
   private fb = inject(FormBuilder);
   private modal = inject(ModalController);
   private svc = inject(PagoService);
+  private finanzasSvc = inject(FinanzasService);
 
   readonly metodos = METODOS_PAGO;
+  readonly emojiTipoCuenta = emojiTipoCuenta;
   guardando = signal(false);
   error = signal<string | null>(null);
   metodoSeleccionado = signal<MetodoPago>('EFECTIVO');
+  cuentasLiquidas = signal<Cuenta[]>([]);
 
   form = this.fb.group({
     monto: [null as number | null, [Validators.required, Validators.min(1)]],
-    fechaPago: [new Date().toISOString().slice(0, 10), Validators.required],
+    fechaPago: [hoyLocal(), Validators.required],
     metodoPago: ['EFECTIVO' as MetodoPago, Validators.required],
     referencia: [''],
     observaciones: [''],
+    cuentaDestinoId: [null as number | null],
   });
 
   proximaCuota = computed<Cuota | null>(() => {
@@ -155,6 +179,15 @@ export class PagoFormModal implements OnInit {
       // Si la cuota próxima existe, sugerir su saldo como monto inicial.
       const pc = this.proximaCuota();
       if (pc) this.form.patchValue({ monto: pc.saldo });
+
+      this.finanzasSvc.listarCuentas().subscribe({
+        next: (cuentas) => {
+          const liquidas = cuentas.filter((c) => c.esLiquida);
+          this.cuentasLiquidas.set(liquidas);
+          if (liquidas.length === 1) this.form.patchValue({ cuentaDestinoId: liquidas[0].id });
+        },
+        error: () => this.cuentasLiquidas.set([]),
+      });
     }
   }
 
@@ -180,6 +213,7 @@ export class PagoFormModal implements OnInit {
       metodoPago: v.metodoPago!,
       referencia: v.referencia || undefined,
       observaciones: v.observaciones || undefined,
+      cuentaDestinoId: v.cuentaDestinoId || undefined,
     };
 
     const obs$ = this.pagoExistente

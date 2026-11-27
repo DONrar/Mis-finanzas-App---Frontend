@@ -1,0 +1,153 @@
+.container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 18px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%; padding: 6px 14px;
+}
+.brand {
+  display: flex; align-items: center; gap: 12px;
+  ion-title { padding: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+}
+.brand-orb {
+  width: 44px; height: 44px; border-radius: 14px;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, #00ADB5, #00cdd7);
+  box-shadow: 0 6px 20px rgba(0, 173, 181, 0.35);
+  ion-icon { color: #222831; font-size: 22px; }
+}
+
+.grid { display: grid; gap: 12px; }
+.grid.dos { grid-template-columns: repeat(2, 1fr); }
+.kpi-label { font-size: 13px; color: var(--plata-text-soft); font-weight: 600; margin-bottom: 4px; }
+.kpi-value { font-size: 21px; margin-bottom: 4px; }
+.kpi-clickable {
+  cursor: pointer;
+  transition: transform 200ms cubic-bezier(.2,.9,.3,1.1);
+  &:hover { transform: translateY(-2px); }
+  &:active { transform: scale(0.97); }
+}
+.kpi .desglose { line-height: 1.4; }
+
+.filtros-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.filtro-chip {
+  cursor: pointer;
+  font-family: inherit;
+  ion-icon { font-size: 14px; margin-left: 2px; }
+}
+
+.grupo-header {
+  font-size: 13px; font-weight: 700; letter-spacing: 0.01em;
+  color: var(--plata-text-soft); text-transform: capitalize;
+  margin: 6px 2px 0;
+  &:first-child { margin-top: 0; }
+}
+
+.lista { display: flex; flex-direction: column; gap: 10px; }
+.compra-card {
+  padding: 0; overflow: hidden;
+  transition: opacity 200ms ease;
+  &.cerrada { opacity: 0.6; }
+}
+.compra-top {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  padding: 14px 16px; cursor: pointer;
+  &:active { background: rgba(0, 173, 181, 0.05); }
+}
+.compra-info { min-width: 0; flex: 1; }
+.compra-titulo {
+  font-weight: 800; color: var(--plata-text-strong); font-size: 16px;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.badge {
+  font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+  background: rgba(243, 156, 18, 0.16); color: #f5b041;
+  &.propia { background: rgba(0, 173, 181, 0.16); color: var(--plata-teal); }
+}
+.compra-derecha {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 2px;
+  .money { font-weight: 800; color: var(--plata-text-strong); white-space: nowrap; }
+  ion-icon { color: var(--plata-text-soft); font-size: 18px; margin-top: 2px; }
+}
+.progreso {
+  height: 6px; border-radius: 999px; background: rgba(238,238,238,0.08);
+  margin-top: 8px; overflow: hidden;
+}
+.progreso-bar {
+  height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, #2ecc71, #55d98d);
+  transition: width 500ms ease;
+}
+
+/* Cronograma */
+.cronograma {
+  border-top: 1px solid rgba(238,238,238,0.06);
+  padding: 8px 14px 12px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.crono-loading { padding: 12px; text-align: center; }
+.cuota-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 6px;
+  border-bottom: 1px solid rgba(238,238,238,0.04);
+  &.pagada { opacity: 0.55; }
+  &:last-of-type { border-bottom: none; }
+}
+.vencida { color: #ec7063 !important; font-weight: 600; }
+
+.cuota-num {
+  font-weight: 800; color: var(--plata-text-soft);
+  width: 34px; flex-shrink: 0; font-size: 13px;
+}
+.cuota-mid { flex: 1; min-width: 0; }
+.cuota-monto { font-weight: 700; color: var(--plata-text-strong); }
+.cuota-estados { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.mini-toggle {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 5px 9px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 700; cursor: pointer;
+  background: rgba(243, 156, 18, 0.14);
+  border: 1px solid rgba(243, 156, 18, 0.3);
+  color: #f5b041;
+  ion-icon { font-size: 14px; }
+  &:active { transform: scale(0.95); }
+  &.ok { background: rgba(46, 204, 113, 0.15); border-color: rgba(46, 204, 113, 0.3); color: #2ecc71; }
+}
+.crono-footer { display: flex; justify-content: flex-end; padding-top: 4px; }
+
+.empty-state {
+  text-align: center; padding: 34px 20px;
+  ion-icon { font-size: 46px; color: var(--plata-teal); margin-bottom: 10px; }
+}
+.link-recalcular {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; padding: 10px; margin-top: 4px;
+  background: transparent; border: none; font-family: inherit;
+  font-size: 12.5px; color: var(--plata-text-muted); cursor: pointer;
+  ion-icon { font-size: 14px; }
+  &:active { color: var(--plata-text-soft); }
+  &:disabled { opacity: 0.6; cursor: default; }
+}
+
+.espaciador-fab { height: 60px; }
+
+@media (min-width: 768px) {
+  .container { max-width: 900px; padding-top: 24px; }
+}
+
+ion-fab { margin-bottom: 96px; margin-right: 8px; }
+ion-fab-button {
+  --background: linear-gradient(135deg, #00ADB5 0%, #00cdd7 100%);
+  --box-shadow: 0 6px 22px rgba(0, 173, 181, 0.4);
+  --color: #222831;
+  font-size: 26px;
+}
+
+.leyenda-cuotas { margin: 6px 4px 0; font-size: 12px; line-height: 1.5; color: var(--plata-text-muted); }
+.leyenda-cuotas b { color: var(--plata-text-soft); }

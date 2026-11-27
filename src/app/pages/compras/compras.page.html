@@ -1,0 +1,160 @@
+<ion-header class="glass" [translucent]="true">
+  <ion-toolbar>
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-orb">
+          <ion-icon [icon]="iconos.calendarOutline"></ion-icon>
+        </div>
+        <div>
+          <div class="t-soft">Cuotas y compras diferidas</div>
+          <ion-title>Tarjetas</ion-title>
+        </div>
+      </div>
+      <ion-button class="clay-btn is-ghost" fill="clear" (click)="cargar()">
+        <ion-icon slot="icon-only" [icon]="iconos.refresh"></ion-icon>
+      </ion-button>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="cargar($any($event))">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="container">
+    <!-- Cabecera: cuota del mes / total pendiente -->
+    <section class="grid dos">
+      <div class="clay-card is-tinted-violet kpi kpi-clickable" (click)="verProximas()">
+        <div class="kpi-label">Por vencer (30 días)</div>
+        <div class="kpi-value money gradient-violet">
+          <plata-counter [value]="cuotaDelMes()" [money]="true"></plata-counter>
+        </div>
+        <div class="t-muted desglose" *ngIf="cuotaDelMesTerceros() > 0">
+          Tuya {{ cuotaDelMesPropia() | cop }} · Terceros {{ cuotaDelMesTerceros() | cop }}
+        </div>
+        <div class="t-muted" *ngIf="!cuotaDelMesTerceros()">toca para ver el detalle</div>
+      </div>
+      <div class="clay-card is-tinted-coral kpi">
+        <div class="kpi-label">Total pendiente</div>
+        <div class="kpi-value money">
+          <plata-counter [value]="totalPendiente()" [money]="true"></plata-counter>
+        </div>
+        <div class="t-muted">capital que ocupa cupo</div>
+      </div>
+    </section>
+
+    <div *ngIf="error()" class="clay-card is-tinted-rose fade-in-up">
+      <h2 class="h-section">Ups, algo pasó</h2>
+      <p class="t-soft">{{ error() }}</p>
+      <ion-button class="clay-btn is-primary" (click)="cargar()">Reintentar</ion-button>
+    </div>
+
+    <!-- Filtros -->
+    <div class="filtros-row fade-in-up">
+      <button type="button" class="chip filtro-chip sky" *ngIf="nombreFiltro() as nombre" (click)="quitarFiltro()">
+        💳 {{ nombre }} <ion-icon name="close"></ion-icon>
+      </button>
+      <button type="button" class="chip filtro-chip" [class.violet]="soloMias()" (click)="toggleSoloMias()">
+        👤 Solo mías
+      </button>
+    </div>
+
+    <!-- Card de una compra, reutilizada en cada fila de las secciones agrupadas por fecha -->
+    <ng-template #compraCardTpl let-c>
+      <div class="compra-card clay-card is-soft" [class.cerrada]="c.cerrada">
+        <div class="compra-top" (click)="expandir(c)">
+          <div class="compra-info">
+            <div class="compra-titulo">
+              {{ titulo(c) }}
+              <span class="badge" [class.propia]="c.propia">{{ c.propia ? 'Mía' : c.persona }}</span>
+            </div>
+            <div class="t-muted" *ngIf="horaCorta(c.horaCompra) as h">{{ h }}</div>
+            <div class="t-muted">💳 {{ c.tarjetaNombre }} · {{ c.cuotasPagadas }}/{{ c.numeroCuotas }} cuotas</div>
+            <div class="progreso"><div class="progreso-bar" [style.width.%]="progreso(c)"></div></div>
+          </div>
+          <div class="compra-derecha">
+            <div class="money">{{ c.saldoPendiente | cop }}</div>
+            <div class="t-muted">de {{ c.totalAPagar | cop }}</div>
+            <ion-icon [icon]="expandidoId() === c.id ? iconos.chevronUp : iconos.chevronDown"></ion-icon>
+          </div>
+        </div>
+
+        <!-- Cronograma expandido -->
+        <div class="cronograma" *ngIf="expandidoId() === c.id">
+          <div class="crono-loading t-muted" *ngIf="!detalle()">Cargando cuotas…</div>
+
+          <ng-container *ngIf="detalle() as d">
+            <div class="cuota-row" *ngFor="let q of d.cuotas; trackBy: trackCuota"
+                 [class.pagada]="q.pagadaAlBanco">
+              <div class="cuota-num">#{{ q.numero }}</div>
+              <div class="cuota-mid">
+                <div class="cuota-monto money">{{ q.montoTotal | cop }}</div>
+                <div class="t-muted" [class.vencida]="!q.pagadaAlBanco && esVencida(q.fechaVencimiento)">
+                  vence {{ q.fechaVencimiento | fechaRelativa }} · {{ q.fechaVencimiento | date:'d MMM y' }}
+                </div>
+              </div>
+              <div class="cuota-estados">
+                <button type="button" class="mini-toggle" [class.ok]="q.pagadaAlBanco" (click)="toggleBanco(q)">
+                  <ion-icon [icon]="q.pagadaAlBanco ? iconos.checkmarkCircle : iconos.timeOutline"></ion-icon>
+                  {{ q.pagadaAlBanco ? 'Pagada' : 'Pagar' }}
+                </button>
+                <button type="button" class="mini-toggle" *ngIf="!d.propia" [class.ok]="q.devuelta" (click)="toggleDevuelta(q)">
+                  <ion-icon [icon]="q.devuelta ? iconos.checkmarkCircle : iconos.timeOutline"></ion-icon>
+                  {{ q.devuelta ? 'Me pagó' : 'Cobrar' }}
+                </button>
+              </div>
+            </div>
+
+            <p class="leyenda-cuotas">
+              <b>Pagar</b>: marca la cuota como pagada al banco y descuenta de la cuenta que elijas.
+              <ng-container *ngIf="!d.propia"><b>Cobrar</b>: {{ d.persona }} te dio la plata de esa cuota; entra a tu cuenta sin contar como ingreso.</ng-container>
+            </p>
+
+            <div class="crono-footer">
+              <ion-button fill="clear" size="small" class="del-btn" (click)="eliminar(c, $event)">
+                <ion-icon slot="start" [icon]="iconos.trashOutline" color="danger"></ion-icon>
+                Eliminar compra
+              </ion-button>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </ng-template>
+
+    <!-- Lista de compras, agrupada por la fecha en que se hicieron (como un extracto) -->
+    <div class="lista stagger" *ngIf="comprasFiltradas().length">
+      <ng-container *ngFor="let grupo of gruposCompras()">
+        <h3 class="grupo-header">{{ grupo.etiqueta }}</h3>
+        <ng-container *ngFor="let c of grupo.items; trackBy: trackCompra">
+          <ng-container *ngTemplateOutlet="compraCardTpl; context: { $implicit: c }"></ng-container>
+        </ng-container>
+      </ng-container>
+    </div>
+
+    <!-- Empty state -->
+    <div *ngIf="!cargando() && !comprasFiltradas().length && !error()" class="empty-state clay-card is-soft fade-in-up">
+      <ion-icon [icon]="iconos.calendarOutline"></ion-icon>
+      <h3 class="h-section">Sin compras a cuotas</h3>
+      <p class="t-soft">Cuando difieras una compra con tarjeta, regístrala aquí para ver el plan de pagos.</p>
+      <ion-button class="clay-btn is-primary" (click)="nueva()">
+        <ion-icon slot="start" [icon]="iconos.add"></ion-icon>
+        Nueva compra a cuotas
+      </ion-button>
+    </div>
+
+    <!-- Mantenimiento: recalcular fechas si cambiaste el corte/pago de una tarjeta -->
+    <button type="button" class="link-recalcular" (click)="recalcularFechas()" [disabled]="recalculando()">
+      <ion-icon [icon]="iconos.calendarOutline"></ion-icon>
+      {{ recalculando() ? 'Recalculando...' : '¿Fechas desactualizadas? Recalcular' }}
+    </button>
+
+    <div class="espaciador-fab"></div>
+  </div>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button (click)="nueva()">
+      <ion-icon [icon]="iconos.add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

@@ -1,0 +1,82 @@
+.container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 12px 18px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.total-card { padding: 20px; }
+.total-monto { font-size: 30px; margin: 6px 0 8px; letter-spacing: -0.02em; }
+
+.desglose { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; margin-bottom: 8px; }
+.leg { display: flex; align-items: center; gap: 6px; color: var(--plata-text-soft); }
+.leg i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.leg.tuya i { background: #ec7063; }
+.leg.terceros i { background: #f5b041; }
+.leg strong { color: var(--plata-text-strong); }
+
+.filtro-chip {
+  align-self: flex-start;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.grupo-header {
+  font-size: 13px; font-weight: 700; letter-spacing: 0.01em;
+  color: var(--plata-text-soft); text-transform: capitalize;
+  margin: 6px 2px 0;
+  &:first-child { margin-top: 0; }
+}
+
+.lista { display: flex; flex-direction: column; gap: 10px; }
+.cuota-item { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.cuota-top {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  cursor: pointer;
+  &:active { opacity: 0.8; }
+}
+.cuota-info { min-width: 0; flex: 1; }
+.cuota-titulo {
+  font-weight: 800; color: var(--plata-text-strong); font-size: 15px;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.badge {
+  font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+  background: rgba(243, 156, 18, 0.16); color: #f5b041;
+  &.propia { background: rgba(0, 173, 181, 0.16); color: var(--plata-teal); }
+}
+.cuota-monto { font-weight: 800; color: var(--plata-text-strong); white-space: nowrap; }
+
+.vencida { color: #ec7063 !important; font-weight: 600; }
+
+.mini-toggle {
+  align-self: flex-start;
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 12px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; cursor: pointer;
+  font-family: inherit;
+  ion-icon { font-size: 15px; }
+  &:active { transform: scale(0.95); }
+
+  /* Ámbar = pendiente (todo lo que aparece aquí no está pagado todavía). Nunca verde:
+     el verde en esta app significa "ya pagada", y confundiría con un estado que no es. */
+  &.pendiente {
+    background: rgba(243, 156, 18, 0.14);
+    border: 1px solid rgba(243, 156, 18, 0.3);
+    color: #f5b041;
+  }
+}
+
+.empty-state {
+  text-align: center; padding: 34px 20px;
+  ion-icon { font-size: 46px; color: var(--plata-teal); margin-bottom: 10px; }
+}
+
+.skel-hero { height: 130px; border-radius: var(--card-radius); }
+.espaciador-fab { height: 20px; }
+
+@media (min-width: 768px) {
+  .container { max-width: 900px; padding-top: 20px; }
+}

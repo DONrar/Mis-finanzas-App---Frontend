@@ -1,0 +1,235 @@
+.container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 18px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%;
+  padding: 6px 14px;
+}
+.brand {
+  display: flex; align-items: center; gap: 12px;
+  ion-title { padding: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+}
+.brand-orb {
+  width: 44px; height: 44px;
+  border-radius: 14px;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, #00ADB5, #00cdd7);
+  box-shadow: 0 6px 20px rgba(0, 173, 181, 0.35);
+  ion-icon { color: #222831; font-size: 22px; }
+}
+
+/* HERO: patrimonio neto */
+.hero {
+  padding: 22px;
+  position: relative; overflow: hidden;
+  &::before {
+    content: ''; position: absolute; top: -40px; right: -40px;
+    width: 160px; height: 160px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0, 173, 181, 0.15), transparent 60%);
+  }
+}
+.hero-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.hero-amount { font-size: 40px; margin: 12px 0 10px; letter-spacing: -0.03em; }
+
+.mes-row {
+  display: flex; gap: 16px; flex-wrap: wrap;
+  font-size: 13px; font-weight: 600;
+  .mes-item { display: flex; align-items: center; gap: 6px; }
+  ion-icon { font-size: 15px; }
+  .ingreso { color: #2ecc71; }
+  .gasto { color: #ec7063; }
+}
+
+/* Grid de KPIs */
+.grid {
+  display: grid; gap: 12px;
+  grid-template-columns: repeat(2, 1fr);
+}
+.kpi-icon {
+  width: 40px; height: 40px; border-radius: 12px;
+  display: grid; place-items: center; margin-bottom: 8px;
+  ion-icon { color: #222831; font-size: 20px; }
+  &.mint   { background: linear-gradient(135deg, #2ecc71, #55d98d); box-shadow: 0 4px 14px rgba(46, 204, 113, 0.3); }
+  &.coral  { background: linear-gradient(135deg, #e74c3c, #ec7063); box-shadow: 0 4px 14px rgba(231, 76, 60, 0.3); }
+  &.sky    { background: linear-gradient(135deg, #3498db, #5dade2); box-shadow: 0 4px 14px rgba(52, 152, 219, 0.3); }
+}
+.kpi-label { font-size: 13px; color: var(--plata-text-soft); font-weight: 600; margin-bottom: 4px; }
+.kpi-value { font-size: 19px; margin-bottom: 4px; }
+
+/* Deuda con el banco: hero propio + barra tuya/terceros */
+.deuda-card { padding: 20px; }
+.deuda-card-top {
+  display: flex; align-items: flex-start; gap: 14px; margin-bottom: 16px;
+}
+.deuda-card-icon {
+  width: 44px; height: 44px; border-radius: 13px; flex-shrink: 0;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, #e74c3c, #ec7063);
+  box-shadow: 0 4px 14px rgba(231, 76, 60, 0.3);
+  ion-icon { color: #fff; font-size: 21px; }
+}
+.deuda-card-info { flex: 1; min-width: 0; }
+.deuda-total { font-size: 26px; }
+.deuda-card-libre { text-align: right; flex-shrink: 0; .money { font-size: 15px; font-weight: 700; } }
+
+.deuda-bar-track {
+  display: flex; height: 10px; border-radius: 999px; overflow: hidden;
+  background: rgba(238, 238, 238, 0.08);
+  margin-bottom: 10px;
+}
+.deuda-bar-track .seg { height: 100%; transition: width 500ms ease; }
+.deuda-bar-track .seg.tuya { background: linear-gradient(90deg, #e74c3c, #ec7063); }
+.deuda-bar-track .seg.terceros { background: linear-gradient(90deg, #f39c12, #f5b041); }
+
+.deuda-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; }
+.leg { display: flex; align-items: center; gap: 6px; color: var(--plata-text-soft); }
+.leg i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.leg.tuya i { background: #ec7063; }
+.leg.terceros i { background: #f5b041; }
+.leg strong { color: var(--plata-text-strong); }
+
+.row-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+  ion-icon { vertical-align: -3px; margin-right: 4px; color: var(--plata-teal); }
+}
+
+/* Acciones rápidas: registrar */
+.acciones {
+  display: grid; gap: 10px;
+  grid-template-columns: repeat(2, 1fr);
+}
+.accion {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(238, 238, 238, 0.06);
+  background: var(--plata-grey);
+  color: var(--plata-text-strong);
+  font-weight: 700; font-size: 15px;
+  cursor: pointer;
+  transition: transform 200ms cubic-bezier(.2,.9,.3,1.1), background 200ms ease;
+  &:hover { transform: translateY(-2px); }
+  &:active { transform: scale(0.97); }
+  .accion-emoji { font-size: 20px; }
+  &.ingreso { background: rgba(46, 204, 113, 0.14); border-color: rgba(46, 204, 113, 0.25); }
+  &.gasto   { background: rgba(231, 76, 60, 0.14);  border-color: rgba(231, 76, 60, 0.25); }
+  &.tarjeta { background: rgba(52, 152, 219, 0.14); border-color: rgba(52, 152, 219, 0.25); }
+}
+@media (min-width: 768px) {
+  .acciones { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* Cuentas */
+.cuentas { display: flex; flex-direction: column; gap: 8px; }
+.cuenta-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px;
+  background: var(--plata-grey);
+  border-radius: 12px;
+  border: 1px solid rgba(238, 238, 238, 0.04);
+  cursor: pointer;
+  transition: background 200ms ease, transform 200ms ease;
+  &:hover { background: rgba(0, 173, 181, 0.08); }
+  &:active { transform: scale(0.98); }
+}
+.cuenta-emoji { font-size: 26px; width: 40px; text-align: center; }
+.cuenta-info { flex: 1; min-width: 0; }
+.cuenta-nombre { font-weight: 700; color: var(--plata-text-strong); }
+.cuenta-saldo {
+  text-align: right;
+  .money { font-weight: 700; color: var(--plata-text-strong); }
+  .money.deuda { color: #ec7063; }
+}
+.cuenta-chevron { color: var(--plata-text-soft); font-size: 18px; flex-shrink: 0; }
+
+/* Movimientos */
+.lista { display: flex; flex-direction: column; gap: 8px; }
+.mov-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px;
+  background: var(--plata-grey);
+  border-radius: 12px;
+  border: 1px solid rgba(238, 238, 238, 0.04);
+}
+.mov-icon {
+  width: 38px; height: 38px; border-radius: 11px;
+  display: grid; place-items: center; flex-shrink: 0;
+  background: rgba(139, 146, 158, 0.18);
+  ion-icon { font-size: 18px; color: var(--plata-text-soft); }
+  &.entrada { background: rgba(46, 204, 113, 0.18); ion-icon { color: #2ecc71; } }
+  &.salida  { background: rgba(231, 76, 60, 0.18);  ion-icon { color: #ec7063; } }
+}
+.mov-info { flex: 1; min-width: 0; }
+.mov-titulo { font-weight: 700; color: var(--plata-text-strong); }
+.mov-derecha {
+  display: flex; align-items: center; gap: 4px;
+  .money { font-weight: 700; color: var(--plata-text-strong); white-space: nowrap; }
+  .money.pos { color: #2ecc71; }
+  .money.neg { color: #ec7063; }
+}
+
+/* Acceso a cuotas */
+.cuotas-link {
+  display: flex; align-items: center; gap: 14px;
+  cursor: pointer;
+  transition: transform 200ms cubic-bezier(.2,.9,.3,1.1);
+  &:active { transform: scale(0.98); }
+}
+.cuotas-icon {
+  width: 42px; height: 42px; border-radius: 13px; flex-shrink: 0;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, #7c3aed, #a78bfa);
+  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.3);
+  ion-icon { color: #fff; font-size: 21px; }
+}
+.cuotas-info { flex: 1; min-width: 0; }
+.cuotas-titulo { font-weight: 800; color: var(--plata-text-strong); font-size: 16px; }
+.cuotas-chevron { color: var(--plata-text-soft); font-size: 20px; }
+
+.empty-inline {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+}
+.empty-state {
+  text-align: center; padding: 30px 20px;
+  ion-icon { font-size: 44px; color: var(--plata-teal); margin-bottom: 10px; }
+}
+
+.espaciador-fab { height: 60px; }
+
+/* Skeletons */
+.skel-hero { height: 180px; border-radius: var(--card-radius); margin-bottom: 14px; }
+.skel-card { height: 110px; border-radius: var(--card-radius); }
+
+@media (min-width: 768px) {
+  .container { max-width: 1040px; padding-top: 24px; }
+  .hero-amount { font-size: 52px; }
+}
+
+.link-vaciar {
+  display: block; width: 100%; padding: 10px;
+  background: transparent; border: none; font-family: inherit;
+  font-size: 12.5px; color: var(--plata-text-muted); cursor: pointer;
+  &:active { color: #ec7063; }
+}
+
+.vistas { gap: 14px; padding-bottom: 0; }
+.vista-pill { display: flex; padding: 4px; border-radius: 14px; background: var(--plata-grey); }
+.vista-pill button { flex: 1; padding: 10px 0; border: none; border-radius: 11px; background: transparent; font: inherit;
+  font-weight: 700; font-size: 14px; color: var(--plata-text-soft); cursor: pointer; }
+.vista-pill button.on { background: var(--plata-teal); color: #222831; }
+
+ion-fab { margin-bottom: 96px; margin-right: 8px; }
+ion-fab-button {
+  --background: linear-gradient(135deg, #00ADB5 0%, #00cdd7 100%);
+  --box-shadow: 0 6px 22px rgba(0, 173, 181, 0.4);
+  --color: #222831;
+  font-size: 26px;
+}

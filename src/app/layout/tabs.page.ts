@@ -18,6 +18,18 @@ import {
           <ion-icon name="cash-outline"></ion-icon>
           <ion-label>Préstamos</ion-label>
         </ion-tab-button>
+        <ion-tab-button tab="finanzas" href="/finanzas">
+          <ion-icon name="wallet-outline"></ion-icon>
+          <ion-label>Finanzas</ion-label>
+        </ion-tab-button>
+        <ion-tab-button tab="compras" href="/compras">
+          <ion-icon name="card-outline"></ion-icon>
+          <ion-label>Tarjetas</ion-label>
+        </ion-tab-button>
+        <ion-tab-button tab="negocio" href="/negocio">
+          <ion-icon name="storefront-outline"></ion-icon>
+          <ion-label>Negocio</ion-label>
+        </ion-tab-button>
         <ion-tab-button tab="clientes" href="/clientes">
           <ion-icon name="people-outline"></ion-icon>
           <ion-label>Clientes</ion-label>

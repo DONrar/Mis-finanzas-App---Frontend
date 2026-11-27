@@ -1,0 +1,156 @@
+.container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 12px 18px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Encabezado */
+.tarjeta-header {
+  display: flex; align-items: center; gap: 14px;
+  padding: 4px 6px;
+}
+.tarjeta-emoji { font-size: 40px; }
+.tarjeta-nombre { font-size: 24px; margin: 2px 0 0; }
+
+/* Deuda: hero + barra tuya/terceros */
+.deuda-card { padding: 20px; }
+.deuda-total { font-size: 32px; margin: 6px 0 14px; letter-spacing: -0.02em; }
+
+.deuda-bar-track {
+  display: flex; height: 10px; border-radius: 999px; overflow: hidden;
+  background: rgba(238, 238, 238, 0.08);
+  margin-bottom: 10px;
+}
+.deuda-bar-track .seg { height: 100%; transition: width 500ms ease; }
+.deuda-bar-track .seg.tuya { background: linear-gradient(90deg, #e74c3c, #ec7063); }
+.deuda-bar-track .seg.terceros { background: linear-gradient(90deg, #f39c12, #f5b041); }
+
+.deuda-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; margin-bottom: 10px; }
+.leg { display: flex; align-items: center; gap: 6px; color: var(--plata-text-soft); }
+.leg i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.leg.tuya i { background: #ec7063; }
+.leg.terceros i { background: #f5b041; }
+.leg strong { color: var(--plata-text-strong); }
+
+.deuda-footer {
+  display: flex; justify-content: space-between;
+  padding-top: 10px; border-top: 1px solid rgba(238, 238, 238, 0.06);
+}
+
+/* Corte / pago */
+.grid.dos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.stat-mini {
+  display: flex; align-items: center; gap: 10px; padding: 14px;
+  ion-icon { font-size: 22px; color: var(--plata-teal); flex-shrink: 0; }
+}
+.stat-mini-valor { font-weight: 700; color: var(--plata-text-strong); text-transform: capitalize; }
+
+.hint-corte {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: var(--plata-text-soft);
+  background: rgba(0, 173, 181, 0.08);
+  border: 1px solid rgba(0, 173, 181, 0.15);
+  padding: 10px 14px; border-radius: 12px;
+  ion-icon { color: var(--plata-teal); font-size: 18px; flex-shrink: 0; }
+}
+
+/* Acciones */
+.acciones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.accion {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 14px 10px;
+  border-radius: 16px;
+  border: 1px solid rgba(238, 238, 238, 0.06);
+  background: var(--plata-grey);
+  color: var(--plata-text-strong);
+  font-weight: 700; font-size: 12.5px;
+  cursor: pointer;
+  transition: transform 200ms cubic-bezier(.2,.9,.3,1.1), background 200ms ease;
+  &:hover { transform: translateY(-2px); }
+  &:active { transform: scale(0.97); }
+  ion-icon { font-size: 20px; color: var(--plata-teal); }
+}
+
+.row-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.filtro-chip {
+  cursor: pointer; font-family: inherit;
+  margin-bottom: 12px;
+}
+
+.grupo-header {
+  font-size: 12.5px; font-weight: 700; letter-spacing: 0.01em;
+  color: var(--plata-text-soft); text-transform: capitalize;
+  margin: 10px 2px 0;
+  &:first-child { margin-top: 0; }
+}
+
+.sin-resultados { padding: 4px 2px; }
+
+/* Compras a cuotas (mini) */
+.lista { display: flex; flex-direction: column; gap: 8px; }
+.compra-mini {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 12px;
+  background: var(--plata-surface);
+  border-radius: 12px;
+  cursor: pointer;
+  &:active { opacity: 0.8; }
+}
+.compra-mini-info { min-width: 0; }
+.compra-mini-titulo {
+  font-weight: 700; color: var(--plata-text-strong);
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+.badge {
+  font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px;
+  background: rgba(243, 156, 18, 0.16); color: #f5b041;
+  &.propia { background: rgba(0, 173, 181, 0.16); color: var(--plata-teal); }
+}
+.compra-mini-derecha { text-align: right; width: 100px; flex-shrink: 0; }
+.progreso {
+  height: 5px; border-radius: 999px; background: rgba(238,238,238,0.08);
+  margin-top: 6px; overflow: hidden;
+}
+.progreso-bar {
+  height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, #2ecc71, #55d98d);
+  transition: width 500ms ease;
+}
+
+/* Movimientos */
+.mov-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 4px;
+  border-bottom: 1px solid rgba(238, 238, 238, 0.04);
+  &:last-child { border-bottom: none; }
+}
+.mov-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  display: grid; place-items: center; flex-shrink: 0;
+  background: rgba(46, 204, 113, 0.18);
+  ion-icon { font-size: 17px; color: #2ecc71; }
+  &.salida { background: rgba(231, 76, 60, 0.18); ion-icon { color: #ec7063; } }
+}
+.mov-info { flex: 1; min-width: 0; }
+.mov-titulo { font-weight: 700; color: var(--plata-text-strong); }
+.money.neg { color: #ec7063; }
+
+.danger-btn {
+  --color: #ec7063; margin-top: 4px;
+}
+
+.espaciador-fab { height: 20px; }
+
+.skel-hero { height: 190px; border-radius: var(--card-radius); }
+.skel-card { height: 100px; border-radius: var(--card-radius); }
+
+@media (min-width: 768px) {
+  .container { max-width: 900px; padding-top: 20px; }
+}

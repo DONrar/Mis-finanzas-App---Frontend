@@ -1,0 +1,110 @@
+<ion-header class="glass" [translucent]="true">
+  <ion-toolbar>
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-orb">
+          <ion-icon [icon]="iconos.storefrontOutline"></ion-icon>
+        </div>
+        <div>
+          <div class="t-soft">Tu negocio de reventa</div>
+          <ion-title>Negocio</ion-title>
+        </div>
+      </div>
+      <ion-button class="clay-btn is-ghost" fill="clear" (click)="cargar()">
+        <ion-icon slot="icon-only" [icon]="iconos.refresh"></ion-icon>
+      </ion-button>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="cargar($any($event))">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="container" *ngIf="resumen() as r">
+    <!-- Ganancia -->
+    <section class="hero clay-card is-tinted-mint fade-in-up">
+      <div class="t-muted">Ganancia cobrada</div>
+      <div class="hero-amount money gradient-mint">{{ r.gananciaRealizada | cop }}</div>
+      <div class="t-soft" *ngIf="r.gananciaPronosticada > 0">
+        + {{ r.gananciaPronosticada | cop }} pronosticada cuando te paguen
+      </div>
+    </section>
+
+    <div *ngIf="error()" class="clay-card is-tinted-rose fade-in-up">
+      <h2 class="h-section">Ups, algo pasó</h2>
+      <p class="t-soft">{{ error() }}</p>
+      <ion-button class="clay-btn is-primary" (click)="cargar()">Reintentar</ion-button>
+    </div>
+
+    <!-- KPIs -->
+    <section class="grid dos">
+      <div class="clay-card is-tinted-sky kpi">
+        <div class="kpi-icon sky"><ion-icon [icon]="iconos.cubeOutline"></ion-icon></div>
+        <div class="kpi-label">Stock invertido</div>
+        <div class="kpi-value money">{{ r.valorInventario | cop }}</div>
+        <div class="t-muted" *ngIf="r.gananciaPotencialInventario > 0">
+          vale {{ r.valorVentaInventario | cop }} si lo vendes todo
+        </div>
+      </div>
+      <div class="clay-card is-tinted-coral kpi">
+        <div class="kpi-icon coral"><ion-icon [icon]="iconos.cashOutline"></ion-icon></div>
+        <div class="kpi-label">Por cobrar</div>
+        <div class="kpi-value money">{{ r.ventasPendientesMonto | cop }}</div>
+        <div class="t-muted">{{ r.ventasActivas }} venta{{ r.ventasActivas === 1 ? '' : 's' }} pendiente{{ r.ventasActivas === 1 ? '' : 's' }}</div>
+      </div>
+    </section>
+
+    <!-- Filtro -->
+    <div class="filtros-row fade-in-up">
+      <button type="button" class="chip filtro-chip" [class.violet]="soloActivos()" (click)="toggleSoloActivos()">
+        ✅ Solo activos
+      </button>
+    </div>
+
+    <!-- Lista de productos -->
+    <section class="clay-card is-soft fade-in-up" *ngIf="productosFiltrados().length">
+      <div class="row-head">
+        <h3 class="h-section">Mis productos</h3>
+      </div>
+      <div class="productos">
+        <div class="producto-item" *ngFor="let p of productosFiltrados(); trackBy: trackProducto"
+             [class.inactivo]="!p.activo" (click)="verProducto(p)">
+          <img *ngIf="p.foto" [src]="p.foto" class="producto-foto" alt="" />
+          <div *ngIf="!p.foto" class="producto-foto producto-foto-vacia">📦</div>
+          <div class="producto-info">
+            <div class="producto-nombre">{{ p.nombre }}</div>
+            <div class="t-muted">{{ p.costoUnitario | cop }} → {{ p.precioVenta | cop }}
+              <span *ngIf="p.margenPorcentaje != null" class="margen-badge">+{{ p.margenPorcentaje }}%</span>
+            </div>
+          </div>
+          <div class="producto-derecha">
+            <div class="money">{{ p.stock }} uds</div>
+            <div class="t-muted">{{ p.valorInventario | cop }}</div>
+          </div>
+          <ion-icon class="producto-chevron" [icon]="iconos.chevronForward"></ion-icon>
+        </div>
+      </div>
+    </section>
+
+    <!-- Empty state -->
+    <div *ngIf="!cargando() && !productosFiltrados().length && !error()" class="empty-state clay-card is-soft fade-in-up">
+      <ion-icon [icon]="iconos.sparklesOutline"></ion-icon>
+      <h3 class="h-section">Sin productos todavía</h3>
+      <p class="t-soft">Agrega lo que compras para revender: cuánto te cuesta y en cuánto lo vendes.</p>
+      <ion-button class="clay-btn is-primary" (click)="nuevoProducto()">
+        <ion-icon slot="start" [icon]="iconos.add"></ion-icon>
+        Nuevo producto
+      </ion-button>
+    </div>
+
+    <div class="espaciador-fab"></div>
+  </div>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button (click)="nuevoProducto()">
+      <ion-icon [icon]="iconos.add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

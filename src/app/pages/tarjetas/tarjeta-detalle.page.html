@@ -1,0 +1,179 @@
+<ion-header class="glass" [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/finanzas" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ cuenta()?.nombre || 'Tarjeta' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="cargar($any($event))">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Skeleton -->
+  <div class="container" *ngIf="cargando() && !cuenta()">
+    <div class="skeleton skel-hero"></div>
+    <div class="skeleton skel-card"></div>
+  </div>
+
+  <div class="container" *ngIf="error() && !cuenta()">
+    <div class="clay-card is-tinted-rose fade-in-up">
+      <h2 class="h-section">Ups, algo pasó</h2>
+      <p class="t-soft">{{ error() }}</p>
+      <ion-button class="clay-btn is-primary" (click)="cargar()">Reintentar</ion-button>
+    </div>
+  </div>
+
+  <ng-container *ngIf="cuenta() as c">
+    <div class="container stagger">
+
+      <!-- Encabezado de la tarjeta -->
+      <div class="tarjeta-header">
+        <div class="tarjeta-emoji">{{ emojiTipoCuenta(c.tipo) }}</div>
+        <div>
+          <div class="t-soft">{{ labelTipoCuenta(c.tipo) }}</div>
+          <h1 class="h-display tarjeta-nombre">{{ c.nombre }}</h1>
+        </div>
+      </div>
+
+      <!-- Deuda: total al banco + barra tuya/terceros -->
+      <section class="clay-card is-tinted-coral deuda-card fade-in-up">
+        <div class="kpi-label">Debes al banco</div>
+        <div class="deuda-total money gradient-coral">
+          <plata-counter [value]="totalAlBanco()" [money]="true"></plata-counter>
+        </div>
+
+        <div class="deuda-bar-track" *ngIf="c.cupo">
+          <div class="seg tuya" [style.width.%]="pctTuya()"></div>
+          <div class="seg terceros" [style.width.%]="pctTerceros()" *ngIf="deTerceros() > 0"></div>
+        </div>
+
+        <div class="deuda-legend" *ngIf="c.cupo">
+          <span class="leg tuya"><i></i>Tuya <strong>{{ tuDeuda() | cop }}</strong></span>
+          <span class="leg terceros" *ngIf="deTerceros() > 0"><i></i>De terceros <strong>{{ deTerceros() | cop }}</strong></span>
+        </div>
+
+        <div class="deuda-footer" *ngIf="c.cupo">
+          <span class="t-muted">Cupo {{ c.cupo | cop }}</span>
+          <span class="t-muted">{{ c.creditoDisponible | cop }} libre</span>
+        </div>
+      </section>
+
+      <!-- Próximo corte / pago -->
+      <section class="grid dos fade-in-up" *ngIf="c.proximoCorte || c.proximoPago">
+        <div class="clay-card is-soft stat-mini">
+          <ion-icon [icon]="iconos.calendarOutline"></ion-icon>
+          <div>
+            <div class="t-muted">Próximo corte</div>
+            <div class="stat-mini-valor">{{ c.proximoCorte ? (c.proximoCorte | fechaRelativa) : '—' }}</div>
+            <div class="t-muted" *ngIf="c.proximoCorte">{{ c.proximoCorte | date:'d MMM y' }}</div>
+          </div>
+        </div>
+        <div class="clay-card is-soft stat-mini">
+          <ion-icon [icon]="iconos.cashOutline"></ion-icon>
+          <div>
+            <div class="t-muted">Próximo pago</div>
+            <div class="stat-mini-valor">{{ c.proximoPago ? (c.proximoPago | fechaRelativa) : '—' }}</div>
+            <div class="t-muted" *ngIf="c.proximoPago">{{ c.proximoPago | date:'d MMM y' }}</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="hint-corte fade-in-up" *ngIf="!c.proximoCorte && !c.proximoPago">
+        <ion-icon [icon]="iconos.sparklesOutline"></ion-icon>
+        Agrega el día de corte y pago de esta tarjeta tocando "Editar" abajo.
+      </div>
+
+      <!-- Acciones -->
+      <section class="acciones fade-in-up">
+        <button type="button" class="accion" (click)="editar()">
+          <ion-icon [icon]="iconos.createOutline"></ion-icon>
+          <span>Editar</span>
+        </button>
+        <button type="button" class="accion" (click)="pagar()">
+          <ion-icon [icon]="iconos.cashOutline"></ion-icon>
+          <span>Pagar</span>
+        </button>
+        <button type="button" class="accion" (click)="nuevaCompra()">
+          <ion-icon [icon]="iconos.addCircleOutline"></ion-icon>
+          <span>Nueva compra</span>
+        </button>
+      </section>
+
+      <!-- Compras a cuotas, agrupadas por fecha -->
+      <section class="clay-card is-soft fade-in-up" *ngIf="compras().length">
+        <div class="row-head">
+          <h3 class="h-section">Compras a cuotas</h3>
+          <ion-button class="clay-btn is-ghost" fill="clear" size="small" (click)="irACompras()">
+            Ver todas <ion-icon slot="end" [icon]="iconos.chevronForward"></ion-icon>
+          </ion-button>
+        </div>
+
+        <button type="button" class="chip filtro-chip" [class.violet]="soloMias()" (click)="toggleSoloMias()">
+          👤 Solo mías
+        </button>
+
+        <div class="lista" *ngIf="gruposCompras().length">
+          <ng-container *ngFor="let grupo of gruposCompras()">
+            <h4 class="grupo-header">{{ grupo.etiqueta }}</h4>
+            <div class="compra-mini" *ngFor="let comp of grupo.items; trackBy: trackCompra" (click)="irACompras()">
+              <div class="compra-mini-info">
+                <div class="compra-mini-titulo">
+                  {{ tituloCompra(comp) }}
+                  <span class="badge" [class.propia]="comp.propia">{{ comp.propia ? 'Mía' : comp.persona }}</span>
+                </div>
+                <div class="t-muted" *ngIf="horaCorta(comp.horaCompra) as h">{{ h }}</div>
+                <div class="t-muted">{{ comp.cuotasPagadas }}/{{ comp.numeroCuotas }} cuotas</div>
+              </div>
+              <div class="compra-mini-derecha">
+                <div class="money">{{ comp.saldoPendiente | cop }}</div>
+                <div class="progreso"><div class="progreso-bar" [style.width.%]="progreso(comp)"></div></div>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+
+        <p class="t-soft sin-resultados" *ngIf="!gruposCompras().length">
+          {{ soloMias() ? 'No tienes compras propias en esta tarjeta.' : 'Sin compras en esta tarjeta.' }}
+        </p>
+      </section>
+
+      <!-- Movimientos -->
+      <section class="clay-card fade-in-up" *ngIf="movimientos().length">
+        <div class="row-head">
+          <h3 class="h-section">Movimientos</h3>
+        </div>
+        <div class="lista">
+          <div class="mov-item" *ngFor="let m of movimientos(); trackBy: trackMov">
+            <div class="mov-icon" [class.salida]="esSalida(m)">
+              <ion-icon [icon]="iconoMov(m)"></ion-icon>
+            </div>
+            <div class="mov-info">
+              <div class="mov-titulo">{{ tituloMov(m) }}</div>
+              <div class="t-muted" *ngIf="m.descripcion">{{ m.descripcion }}</div>
+              <div class="t-muted">{{ m.fecha | fechaRelativa }} · {{ m.fecha | date:'d MMM y' }}</div>
+            </div>
+            <div class="money" [class.neg]="esSalida(m)">{{ signo(m) }}{{ m.monto | cop }}</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Empty state -->
+      <section *ngIf="!compras().length && !movimientos().length" class="empty-state clay-card is-soft fade-in-up">
+        <ion-icon [icon]="iconos.receiptOutline"></ion-icon>
+        <h3 class="h-section">Sin actividad todavía</h3>
+        <p class="t-soft">Los gastos, pagos y compras a cuotas de esta tarjeta aparecerán aquí.</p>
+      </section>
+
+      <!-- Zona de peligro -->
+      <ion-button class="clay-btn is-ghost danger-btn fade-in-up" expand="block" fill="clear" (click)="eliminar()">
+        <ion-icon slot="start" [icon]="iconos.trashOutline"></ion-icon>
+        Eliminar esta tarjeta
+      </ion-button>
+
+      <div class="espaciador-fab"></div>
+    </div>
+  </ng-container>
+</ion-content>

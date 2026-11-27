@@ -1,0 +1,120 @@
+<ion-header class="glass" [translucent]="true">
+  <ion-toolbar>
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-orb">
+          <ion-icon [icon]="iconos.walletOutline"></ion-icon>
+        </div>
+        <div>
+          <div class="t-soft">Lo que me prestaron</div>
+          <ion-title>Deudas</ion-title>
+        </div>
+      </div>
+      <ion-button class="clay-btn is-ghost" fill="clear" (click)="cargar()">
+        <ion-icon slot="icon-only" [icon]="iconos.refresh"></ion-icon>
+      </ion-button>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="cargar($any($event))">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="container">
+    <!-- Total pendiente -->
+    <section class="clay-card is-tinted-coral hero fade-in-up">
+      <div class="t-muted">Debo en total</div>
+      <div class="hero-amount money gradient-coral">{{ totalPendiente() | cop }}</div>
+      <div class="t-soft">no cuenta como tuyo en tu patrimonio neto</div>
+    </section>
+
+    <div *ngIf="error()" class="clay-card is-tinted-rose fade-in-up">
+      <h2 class="h-section">Ups, algo pasó</h2>
+      <p class="t-soft">{{ error() }}</p>
+      <ion-button class="clay-btn is-primary" (click)="cargar()">Reintentar</ion-button>
+    </div>
+
+    <!-- Card de una deuda, reutilizada en pendientes y saldadas -->
+    <ng-template #deudaCardTpl let-d>
+      <div class="deuda-card clay-card is-soft" [class.saldada]="d.pagada">
+        <div class="deuda-top" (click)="expandir(d)">
+          <div class="deuda-icon"><ion-icon [icon]="iconos.peopleOutline"></ion-icon></div>
+          <div class="deuda-info">
+            <div class="deuda-titulo">{{ d.acreedor }}</div>
+            <div class="t-muted" *ngIf="d.descripcion">{{ d.descripcion }}</div>
+            <div class="t-muted">{{ d.fecha | fechaRelativa }}</div>
+            <div class="progreso"><div class="progreso-bar" [style.width.%]="progreso(d)"></div></div>
+          </div>
+          <div class="deuda-derecha">
+            <div class="money" [class.pagada]="d.pagada">{{ d.saldoPendiente | cop }}</div>
+            <div class="t-muted">de {{ d.montoTotal | cop }}</div>
+            <ion-icon [icon]="expandidaId() === d.id ? iconos.chevronUp : iconos.chevronDown"></ion-icon>
+          </div>
+        </div>
+
+        <!-- Detalle expandido: abonos + acciones -->
+        <div class="detalle" *ngIf="expandidaId() === d.id">
+          <div class="abono-row" *ngFor="let a of d.abonos">
+            <ion-icon [icon]="iconos.checkmarkCircle" color="success"></ion-icon>
+            <div class="abono-mid">
+              <div class="money">{{ a.monto | cop }}</div>
+              <div class="t-muted">{{ a.fecha | fechaRelativa }}</div>
+            </div>
+            <ion-button fill="clear" size="small" (click)="eliminarAbono(d, a.id, $event)">
+              <ion-icon slot="icon-only" [icon]="iconos.trashOutline" color="danger"></ion-icon>
+            </ion-button>
+          </div>
+          <p class="t-muted" *ngIf="!d.abonos.length">Aún no le has abonado nada.</p>
+
+          <div class="detalle-footer">
+            <ion-button *ngIf="!d.pagada" class="clay-btn is-mint" size="small" (click)="abonar(d, $event)">
+              <ion-icon slot="start" [icon]="iconos.cashOutline"></ion-icon>
+              Abonar
+            </ion-button>
+            <ion-button fill="clear" size="small" class="del-btn" (click)="eliminar(d, $event)">
+              <ion-icon slot="start" [icon]="iconos.trashOutline" color="danger"></ion-icon>
+              Eliminar deuda
+            </ion-button>
+          </div>
+        </div>
+      </div>
+    </ng-template>
+
+    <!-- Pendientes -->
+    <div class="lista stagger" *ngIf="pendientes().length">
+      <h3 class="grupo-header">Pendientes</h3>
+      <ng-container *ngFor="let d of pendientes(); trackBy: trackDeuda">
+        <ng-container *ngTemplateOutlet="deudaCardTpl; context: { $implicit: d }"></ng-container>
+      </ng-container>
+    </div>
+
+    <!-- Saldadas -->
+    <div class="lista stagger" *ngIf="saldadas().length">
+      <h3 class="grupo-header">Saldadas</h3>
+      <ng-container *ngFor="let d of saldadas(); trackBy: trackDeuda">
+        <ng-container *ngTemplateOutlet="deudaCardTpl; context: { $implicit: d }"></ng-container>
+      </ng-container>
+    </div>
+
+    <!-- Empty state -->
+    <div *ngIf="!cargando() && !deudas().length && !error()" class="empty-state clay-card is-soft fade-in-up">
+      <ion-icon [icon]="iconos.sparklesOutline"></ion-icon>
+      <h3 class="h-section">Sin deudas registradas</h3>
+      <p class="t-soft">Cuando alguien te preste dinero (o te dé plata que no es tuya), regístralo aquí para no olvidarlo.</p>
+      <ion-button class="clay-btn is-primary" (click)="nueva()">
+        <ion-icon slot="start" [icon]="iconos.add"></ion-icon>
+        Nueva deuda
+      </ion-button>
+    </div>
+
+    <div class="espaciador-fab"></div>
+  </div>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button (click)="nueva()">
+      <ion-icon [icon]="iconos.add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

@@ -1,0 +1,140 @@
+<ion-header class="glass" [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/negocio" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ producto()?.nombre || 'Producto' }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button class="clay-btn is-ghost" fill="clear" (click)="editar()">
+        <ion-icon slot="icon-only" [icon]="iconos.createOutline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="cargar($any($event))">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="container" *ngIf="producto() as p">
+    <!-- Resumen -->
+    <section class="clay-card is-tinted-violet resumen fade-in-up">
+      <img *ngIf="p.foto" [src]="p.foto" class="producto-foto-grande" alt="" />
+      <div class="resumen-row">
+        <div>
+          <div class="t-muted">Costo → Venta</div>
+          <div class="money">{{ p.costoUnitario | cop }} → {{ p.precioVenta | cop }}</div>
+        </div>
+        <div class="right" *ngIf="p.margenPorcentaje != null">
+          <div class="t-muted">Margen</div>
+          <div class="margen gradient-violet">+{{ p.margenPorcentaje }}%</div>
+        </div>
+      </div>
+      <div class="resumen-row">
+        <div>
+          <div class="t-muted">Stock</div>
+          <div class="money">{{ p.stock }} unidades</div>
+        </div>
+        <div class="right">
+          <div class="t-muted">Invertido</div>
+          <div class="money">{{ p.valorInventario | cop }}</div>
+        </div>
+      </div>
+      <p class="t-soft" *ngIf="!p.activo">⏸️ Producto descontinuado (sin stock nuevo, conserva su historial)</p>
+    </section>
+
+    <div *ngIf="error()" class="clay-card is-tinted-rose fade-in-up">
+      <h2 class="h-section">Ups, algo pasó</h2>
+      <p class="t-soft">{{ error() }}</p>
+      <ion-button class="clay-btn is-primary" (click)="cargar()">Reintentar</ion-button>
+    </div>
+
+    <!-- Acciones -->
+    <section class="acciones fade-in-up">
+      <button type="button" class="accion compra" (click)="comprarInventario()">
+        <span class="accion-emoji">📦</span>
+        <span class="accion-txt">Comprar inventario</span>
+      </button>
+      <button type="button" class="accion venta" (click)="vender()">
+        <span class="accion-emoji">🏷️</span>
+        <span class="accion-txt">Vender</span>
+      </button>
+    </section>
+
+    <!-- Ventas -->
+    <section class="clay-card is-soft fade-in-up" *ngIf="ventas().length">
+      <div class="row-head"><h3 class="h-section">Ventas</h3></div>
+      <div class="lista">
+        <div class="venta-card" [class.pagada]="v.pagada" *ngFor="let v of ventas(); trackBy: trackVenta">
+          <div class="venta-top" (click)="expandirVenta(v)">
+            <div class="venta-info">
+              <div class="venta-titulo">
+                {{ v.clienteNombre || 'Venta' }} · {{ v.cantidad }} ud{{ v.cantidad === 1 ? '' : 's' }}
+                <span class="badge" [class.ok]="v.pagada">{{ v.pagada ? 'Pagada' : 'Pendiente' }}</span>
+              </div>
+              <div class="t-muted">{{ v.fecha | fechaRelativa }} · ganancia {{ v.gananciaTotal | cop }}</div>
+              <div class="progreso"><div class="progreso-bar" [style.width.%]="progreso(v)"></div></div>
+            </div>
+            <div class="venta-derecha">
+              <div class="money">{{ v.saldoPendiente | cop }}</div>
+              <div class="t-muted">de {{ v.montoTotal | cop }}</div>
+              <ion-icon [icon]="expandidaVentaId() === v.id ? iconos.chevronUp : iconos.chevronDown"></ion-icon>
+            </div>
+          </div>
+
+          <div class="detalle" *ngIf="expandidaVentaId() === v.id">
+            <div class="abono-row" *ngFor="let a of v.abonos">
+              <ion-icon [icon]="iconos.checkmarkCircle" color="success"></ion-icon>
+              <div class="abono-mid">
+                <div class="money">{{ a.monto | cop }}</div>
+                <div class="t-muted">{{ a.fecha | fechaRelativa }} · ganancia {{ a.gananciaAplicada | cop }}</div>
+              </div>
+              <ion-button fill="clear" size="small" (click)="eliminarAbono(v, a.id, $event)">
+                <ion-icon slot="icon-only" [icon]="iconos.trashOutline" color="danger"></ion-icon>
+              </ion-button>
+            </div>
+            <p class="t-muted" *ngIf="!v.abonos.length">Aún no te han abonado nada.</p>
+
+            <div class="detalle-footer">
+              <ion-button *ngIf="!v.pagada" class="clay-btn is-mint" size="small" (click)="abonar(v, $event)">
+                <ion-icon slot="start" [icon]="iconos.cashOutline"></ion-icon>
+                Abonar
+              </ion-button>
+              <ion-button fill="clear" size="small" class="del-btn" (click)="eliminarVenta(v, $event)">
+                <ion-icon slot="start" [icon]="iconos.trashOutline" color="danger"></ion-icon>
+                Eliminar venta
+              </ion-button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Compras de inventario -->
+    <section class="clay-card is-soft fade-in-up" *ngIf="compras().length">
+      <div class="row-head"><h3 class="h-section">Compras de inventario</h3></div>
+      <div class="lista">
+        <div class="compra-row" *ngFor="let c of compras(); trackBy: trackCompra">
+          <div class="compra-icon"><ion-icon [icon]="iconos.cubeOutline"></ion-icon></div>
+          <div class="compra-mid">
+            <div class="money">{{ c.cantidad }} ud{{ c.cantidad === 1 ? '' : 's' }} · {{ c.costoTotal | cop }}</div>
+            <div class="t-muted">{{ c.fecha | fechaRelativa }} · {{ c.formaPago === 'CONTADO' ? '💵 Contado' : '💳 A cuotas' }}</div>
+          </div>
+          <ion-button fill="clear" size="small" (click)="eliminarCompra(c, $event)">
+            <ion-icon slot="icon-only" [icon]="iconos.trashOutline" color="danger"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Empty state -->
+    <div *ngIf="!cargando() && !ventas().length && !compras().length && !error()" class="empty-state clay-card is-soft fade-in-up">
+      <ion-icon [icon]="iconos.sparklesOutline"></ion-icon>
+      <h3 class="h-section">Sin movimientos todavía</h3>
+      <p class="t-soft">Compra inventario o registra tu primera venta de este producto.</p>
+    </div>
+
+    <div class="espaciador-fab"></div>
+  </div>
+</ion-content>

@@ -1,0 +1,241 @@
+<ion-header class="glass" [translucent]="true">
+  <ion-toolbar>
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-orb">
+          <ion-icon [icon]="iconos.walletOutline"></ion-icon>
+        </div>
+        <div>
+          <div class="t-soft">Mi dinero</div>
+          <ion-title>Finanzas</ion-title>
+        </div>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <ion-button class="clay-btn is-ghost" fill="clear" (click)="nuevaCuenta()">
+          <ion-icon slot="icon-only" [icon]="iconos.add"></ion-icon>
+        </ion-button>
+        <ion-button class="clay-btn is-ghost" fill="clear" (click)="cargar()">
+          <ion-icon slot="icon-only" [icon]="iconos.refresh"></ion-icon>
+        </ion-button>
+      </div>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="cargar($any($event))">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Selector de vista: diario, gráficos o cuentas -->
+  <div class="container vistas">
+    <div class="vista-pill" role="tablist">
+      <button type="button" role="tab" [class.on]="vista() === 'movimientos'" (click)="vista.set('movimientos')">Movimientos</button>
+      <button type="button" role="tab" [class.on]="vista() === 'graficos'" (click)="vista.set('graficos')">Gráficos</button>
+      <button type="button" role="tab" [class.on]="vista() === 'cuentas'" (click)="vista.set('cuentas')">Cuentas</button>
+    </div>
+
+    <app-movimientos-vista *ngIf="vista() === 'movimientos'"
+        [movimientos]="movimientos()" [mes]="mes()" (mesChange)="mes.set($event)"
+        [disponible]="resumen()?.disponible ?? 0" [cuentas]="cuentas()"
+        (editar)="editarMovimiento($event)" (eliminar)="eliminarMovimiento($event)" (registrar)="nuevoMovimiento()">
+    </app-movimientos-vista>
+    <app-graficos-vista *ngIf="vista() === 'graficos'"
+        [movimientos]="movimientos()" [mes]="mes()" (mesChange)="mes.set($event)">
+    </app-graficos-vista>
+    <div class="espaciador-fab" *ngIf="vista() !== 'cuentas'"></div>
+  </div>
+
+  <ng-container *ngIf="vista() === 'cuentas'">
+  <!-- Skeleton -->
+  <div class="container" *ngIf="cargando() && !resumen()">
+    <div class="skeleton skel-hero"></div>
+    <div class="grid">
+      <div class="skeleton skel-card"></div>
+      <div class="skeleton skel-card"></div>
+      <div class="skeleton skel-card"></div>
+    </div>
+  </div>
+
+  <div class="container" *ngIf="error() && !resumen()">
+    <div class="clay-card is-tinted-rose fade-in-up">
+      <h2 class="h-section">Ups, algo pasó</h2>
+      <p class="t-soft">{{ error() }}</p>
+      <ion-button class="clay-btn is-primary" (click)="cargar()">Reintentar</ion-button>
+    </div>
+  </div>
+
+  <ng-container *ngIf="resumen() as r">
+    <div class="container stagger">
+
+      <!-- HERO: Patrimonio neto -->
+      <section class="hero clay-card is-tinted-violet fade-in-up">
+        <div class="hero-meta">
+          <span class="chip violet">
+            <ion-icon [icon]="iconos.pieChartOutline"></ion-icon> Patrimonio neto
+          </span>
+          <span class="t-soft">disponible + prestado + negocio − tarjetas − deudas</span>
+        </div>
+        <div class="hero-amount money gradient-violet">
+          <plata-counter [value]="r.patrimonioNeto" [money]="true"></plata-counter>
+        </div>
+        <div class="mes-row">
+          <span class="mes-item ingreso">
+            <ion-icon [icon]="iconos.arrowDown"></ion-icon>
+            {{ r.ingresosMes | cop }} este mes
+          </span>
+          <span class="mes-item gasto">
+            <ion-icon [icon]="iconos.arrowUp"></ion-icon>
+            {{ r.gastosMes | cop }} este mes
+          </span>
+        </div>
+      </section>
+
+      <!-- Acciones rápidas: registrar -->
+      <section class="registrar-wrap fade-in-up" *ngIf="cuentas().length">
+        <div class="row-head">
+          <h3 class="h-section">Registrar</h3>
+        </div>
+        <div class="acciones">
+          <button type="button" class="accion ingreso" (click)="nuevoIngreso()">
+            <span class="accion-emoji">⬇️</span>
+            <span class="accion-txt">Ingreso</span>
+          </button>
+          <button type="button" class="accion gasto" (click)="nuevoGasto()">
+            <span class="accion-emoji">⬆️</span>
+            <span class="accion-txt">Gasto</span>
+          </button>
+          <button type="button" class="accion neutra" (click)="nuevaTransferencia()">
+            <span class="accion-emoji">🔁</span>
+            <span class="accion-txt">Transferir</span>
+          </button>
+          <button type="button" class="accion tarjeta" *ngIf="tieneTarjetas()" (click)="pagarTarjeta()">
+            <span class="accion-emoji">💳</span>
+            <span class="accion-txt">Pagar tarjeta</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Los dos dineros -->
+      <section class="grid dos">
+        <div class="clay-card is-tinted-mint kpi">
+          <div class="kpi-icon mint"><ion-icon [icon]="iconos.cashOutline"></ion-icon></div>
+          <div class="kpi-label">Disponible</div>
+          <div class="kpi-value money gradient-mint">
+            <plata-counter [value]="r.disponible" [money]="true"></plata-counter>
+          </div>
+          <div class="t-muted">con lo que puedo contar hoy</div>
+          <div class="t-muted" *ngIf="r.dineroTerceros > 0">incluye {{ r.dineroTerceros | cop }} de terceros</div>
+        </div>
+
+        <div class="clay-card is-tinted-sky kpi">
+          <div class="kpi-icon sky"><ion-icon [icon]="iconos.trendingUp"></ion-icon></div>
+          <div class="kpi-label">Prestado</div>
+          <div class="kpi-value money">
+            <plata-counter [value]="r.prestado" [money]="true"></plata-counter>
+          </div>
+          <div class="t-muted">mío, pero por cobrar</div>
+          <div class="t-muted" *ngIf="r.porCobrarTerceros > 0">+ {{ r.porCobrarTerceros | cop }} de cuotas que pagaste por otros</div>
+        </div>
+      </section>
+
+      <!-- Deuda con el banco: propia vs. de terceros -->
+      <section class="clay-card is-tinted-coral deuda-card fade-in-up" *ngIf="r.cupoTarjetas > 0">
+        <div class="deuda-card-top">
+          <div class="deuda-card-icon"><ion-icon [icon]="iconos.cardOutline"></ion-icon></div>
+          <div class="deuda-card-info">
+            <div class="kpi-label">Debes al banco</div>
+            <div class="deuda-total money gradient-coral">
+              <plata-counter [value]="totalAlBanco(r)" [money]="true"></plata-counter>
+            </div>
+          </div>
+          <div class="deuda-card-libre">
+            <div class="t-muted">Cupo libre</div>
+            <div class="money">{{ r.creditoDisponible | cop }}</div>
+          </div>
+        </div>
+
+        <div class="deuda-bar-track">
+          <div class="seg tuya" [style.width.%]="pctTuya(r)"></div>
+          <div class="seg terceros" [style.width.%]="pctTerceros(r)" *ngIf="deTerceros(r) > 0"></div>
+        </div>
+
+        <div class="deuda-legend">
+          <span class="leg tuya"><i></i>Tuya <strong>{{ tuDeuda(r) | cop }}</strong></span>
+          <span class="leg terceros" *ngIf="deTerceros(r) > 0"><i></i>De terceros <strong>{{ deTerceros(r) | cop }}</strong></span>
+        </div>
+      </section>
+
+      <!-- Cuentas -->
+      <section class="clay-card is-soft fade-in-up">
+        <div class="row-head">
+          <h3 class="h-section">Mis cuentas</h3>
+          <ion-button class="clay-btn is-ghost" fill="clear" size="small" (click)="nuevaCuenta()">
+            <ion-icon slot="start" [icon]="iconos.add"></ion-icon> Agregar
+          </ion-button>
+        </div>
+
+        <div class="cuentas" *ngIf="cuentas().length; else sinCuentas">
+          <div class="cuenta-item" *ngFor="let c of cuentas(); trackBy: trackCuenta" (click)="tocarCuenta(c)">
+            <div class="cuenta-emoji">{{ emojiTipoCuenta(c.tipo) }}</div>
+            <div class="cuenta-info">
+              <div class="cuenta-nombre">{{ c.nombre }}</div>
+              <div class="t-muted">{{ labelTipoCuenta(c.tipo) }}</div>
+            </div>
+            <div class="cuenta-saldo">
+              <div class="money" [class.deuda]="!c.esLiquida">
+                {{ totalAlBancoCuenta(c) | cop }}
+              </div>
+              <div class="t-muted" *ngIf="!c.esLiquida && c.creditoDisponible != null">
+                {{ c.creditoDisponible | cop }} libre
+              </div>
+            </div>
+            <ion-icon *ngIf="!c.esLiquida" class="cuenta-chevron" [icon]="iconos.chevronForward"></ion-icon>
+          </div>
+        </div>
+
+        <ng-template #sinCuentas>
+          <div class="empty-inline">
+            <p class="t-soft">Aún no tienes cuentas. Crea tu efectivo, banco o tarjeta para empezar.</p>
+            <ion-button class="clay-btn is-primary" (click)="nuevaCuenta()">
+              <ion-icon slot="start" [icon]="iconos.add"></ion-icon> Nueva cuenta
+            </ion-button>
+          </div>
+        </ng-template>
+      </section>
+
+      <!-- Acceso a Compras a cuotas -->
+      <section class="clay-card is-tinted-violet cuotas-link fade-in-up" (click)="irACuotas()">
+        <div class="cuotas-icon"><ion-icon [icon]="iconos.calendarOutline"></ion-icon></div>
+        <div class="cuotas-info">
+          <div class="cuotas-titulo">Compras a cuotas</div>
+          <div class="t-soft" *ngIf="r.cuotasDelMes > 0">Este mes: <strong>{{ r.cuotasDelMes | cop }}</strong></div>
+          <div class="t-soft" *ngIf="!r.cuotasDelMes">Difiere tus compras con tarjeta</div>
+        </div>
+        <ion-icon class="cuotas-chevron" [icon]="iconos.chevronForward"></ion-icon>
+      </section>
+
+      <!-- Acceso a Deudas: lo que me prestaron y aún no devuelvo -->
+      <section class="clay-card is-tinted-coral cuotas-link fade-in-up" (click)="irADeudas()">
+        <div class="cuotas-icon"><ion-icon [icon]="iconos.peopleOutline"></ion-icon></div>
+        <div class="cuotas-info">
+          <div class="cuotas-titulo">Debo a otros</div>
+          <div class="t-soft" *ngIf="r.deudasPendientes > 0">Pendiente: <strong>{{ r.deudasPendientes | cop }}</strong></div>
+          <div class="t-soft" *ngIf="!r.deudasPendientes">Dinero que te prestaron o te dieron a guardar</div>
+        </div>
+        <ion-icon class="cuotas-chevron" [icon]="iconos.chevronForward"></ion-icon>
+      </section>
+
+      <button type="button" class="link-vaciar" (click)="vaciar()">Vaciar Finanzas y Tarjetas</button>
+
+      <div class="espaciador-fab"></div>
+    </div>
+  </ng-container>
+  </ng-container>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button (click)="nuevoMovimiento()">
+      <ion-icon [icon]="iconos.add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

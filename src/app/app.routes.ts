@@ -24,6 +24,41 @@ export const routes: Routes = [
           import('./pages/prestamos/prestamos.page').then((m) => m.PrestamosPage),
       },
       {
+        path: 'finanzas',
+        loadComponent: () =>
+          import('./pages/finanzas/finanzas.page').then((m) => m.FinanzasPage),
+      },
+      {
+        path: 'compras',
+        loadComponent: () =>
+          import('./pages/compras/compras.page').then((m) => m.ComprasPage),
+      },
+      {
+        path: 'compras/proximas',
+        loadComponent: () =>
+          import('./pages/compras/cuotas-del-mes.page').then((m) => m.CuotasDelMesPage),
+      },
+      {
+        path: 'tarjetas/:id',
+        loadComponent: () =>
+          import('./pages/tarjetas/tarjeta-detalle.page').then((m) => m.TarjetaDetallePage),
+      },
+      {
+        path: 'deudas',
+        loadComponent: () =>
+          import('./pages/deudas/deudas.page').then((m) => m.DeudasPage),
+      },
+      {
+        path: 'negocio',
+        loadComponent: () =>
+          import('./pages/negocio/negocio.page').then((m) => m.NegocioPage),
+      },
+      {
+        path: 'negocio/:id',
+        loadComponent: () =>
+          import('./pages/negocio/producto-detalle.page').then((m) => m.ProductoDetallePage),
+      },
+      {
         path: 'prestamos/nuevo',
         loadComponent: () =>
           import('./pages/prestamos/prestamo-nuevo.page').then((m) => m.PrestamoNuevoPage),

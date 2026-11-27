@@ -89,6 +89,16 @@
         <ion-label position="stacked">Observaciones</ion-label>
         <ion-textarea formControlName="observaciones" autoGrow="true" rows="2"></ion-textarea>
       </ion-item>
+
+      <ion-item lines="none" class="clay-field">
+        <ion-label position="stacked">¿De qué cuenta sale el dinero? (opcional)</ion-label>
+        <ion-select formControlName="cuentaOrigenId" interface="action-sheet" placeholder="No registrar en Finanzas">
+          <ion-select-option *ngFor="let c of cuentasLiquidas()" [value]="c.id">
+            {{ c.nombre }} ({{ c.saldo | cop }})
+          </ion-select-option>
+        </ion-select>
+      </ion-item>
+      <p class="hint-cuenta">Si eliges una cuenta, el capital se descuenta de tu disponible y pasa a "prestado".</p>
     </section>
 
     <!-- ===== SIMULACIÓN EN VIVO ===== -->

@@ -1,0 +1,85 @@
+.container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 18px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.resumen { padding: 18px; }
+.producto-foto-grande {
+  width: 100%; max-height: 220px; object-fit: cover;
+  border-radius: 14px; margin-bottom: 14px;
+}
+.resumen-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 0;
+  .right { text-align: right; }
+  .money { font-weight: 800; font-size: 16px; }
+}
+.margen { font-weight: 800; font-size: 18px; }
+
+.acciones { display: grid; gap: 10px; grid-template-columns: repeat(2, 1fr); }
+.accion {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(238, 238, 238, 0.06);
+  background: var(--plata-grey);
+  color: var(--plata-text-strong);
+  font-weight: 700; font-size: 15px;
+  cursor: pointer;
+  transition: transform 200ms cubic-bezier(.2,.9,.3,1.1);
+  &:active { transform: scale(0.97); }
+  .accion-emoji { font-size: 20px; }
+  &.compra { background: rgba(52, 152, 219, 0.14); border-color: rgba(52, 152, 219, 0.25); }
+  &.venta  { background: rgba(46, 204, 113, 0.14); border-color: rgba(46, 204, 113, 0.25); }
+}
+
+.row-head { margin-bottom: 12px; }
+.lista { display: flex; flex-direction: column; gap: 10px; }
+
+/* Ventas */
+.venta-card { padding: 0; overflow: hidden; border-radius: 14px; background: var(--plata-grey); &.pagada { opacity: 0.75; } }
+.venta-top {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  padding: 14px 16px; cursor: pointer;
+  &:active { background: rgba(0, 173, 181, 0.05); }
+}
+.venta-info { min-width: 0; flex: 1; }
+.venta-titulo { font-weight: 800; color: var(--plata-text-strong); font-size: 15px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.badge {
+  font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+  background: rgba(243, 156, 18, 0.16); color: #f5b041;
+  &.ok { background: rgba(46, 204, 113, 0.16); color: #2ecc71; }
+}
+.venta-derecha {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 2px;
+  .money { font-weight: 800; color: var(--plata-text-strong); white-space: nowrap; }
+  ion-icon { color: var(--plata-text-soft); font-size: 18px; margin-top: 2px; }
+}
+.progreso { height: 6px; border-radius: 999px; background: rgba(238,238,238,0.08); margin-top: 8px; overflow: hidden; }
+.progreso-bar { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2ecc71, #55d98d); transition: width 500ms ease; }
+
+.detalle { border-top: 1px solid rgba(238,238,238,0.06); padding: 8px 14px 12px; display: flex; flex-direction: column; gap: 6px; }
+.abono-row { display: flex; align-items: center; gap: 10px; padding: 6px 2px; border-bottom: 1px solid rgba(238,238,238,0.04); ion-icon { font-size: 18px; flex-shrink: 0; } &:last-of-type { border-bottom: none; } }
+.abono-mid { flex: 1; min-width: 0; }
+.detalle-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 6px; gap: 8px; }
+
+/* Compras de inventario */
+.compra-row { display: flex; align-items: center; gap: 12px; padding: 10px 2px; }
+.compra-icon {
+  width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0;
+  display: grid; place-items: center;
+  background: rgba(52, 152, 219, 0.16);
+  ion-icon { color: #3498db; font-size: 17px; }
+}
+.compra-mid { flex: 1; min-width: 0; }
+
+.empty-state { text-align: center; padding: 34px 20px; ion-icon { font-size: 46px; color: var(--plata-teal); margin-bottom: 10px; } }
+.espaciador-fab { height: 30px; }
+
+@media (min-width: 768px) {
+  .container { max-width: 900px; padding-top: 24px; }
+}

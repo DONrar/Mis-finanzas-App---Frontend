@@ -9,6 +9,7 @@ import {
 } from '@ionic/angular/standalone';
 
 import { PrestamoService } from 'src/app/core/services/prestamo.service';
+import { ReinicioService } from 'src/app/core/services/reinicio.service';
 import { Prestamo } from 'src/app/core/models/prestamo.model';
 import { EstadoPrestamo } from 'src/app/core/models/enums';
 import { CopPipe } from 'src/app/shared/pipes/cop.pipe';
@@ -35,6 +36,7 @@ export class PrestamosPage implements OnInit {
   private svc = inject(PrestamoService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private reinicio = inject(ReinicioService);
 
   prestamos = signal<Prestamo[]>([]);
   cargando = signal(false);
@@ -101,6 +103,10 @@ export class PrestamosPage implements OnInit {
     this.clienteId = undefined;
     this.router.navigate([], { queryParams: {} });
     this.cargar();
+  }
+
+  async vaciar() {
+    if (await this.reinicio.confirmarYReiniciar('prestamos')) this.cargar();
   }
 
   abrir(p: Prestamo) {

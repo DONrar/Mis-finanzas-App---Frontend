@@ -1,3 +1,4 @@
+import { hoyLocal } from 'src/app/core/utils/fecha.util';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators, FormsModule } from '@angular/forms';
@@ -11,6 +12,8 @@ import {
 
 import { ClienteService } from 'src/app/core/services/cliente.service';
 import { PrestamoService } from 'src/app/core/services/prestamo.service';
+import { FinanzasService } from 'src/app/core/services/finanzas.service';
+import { Cuenta } from 'src/app/core/models/finanzas.model';
 import { Cliente } from 'src/app/core/models/cliente.model';
 import { Prestamo, PrestamoRequest } from 'src/app/core/models/prestamo.model';
 import { FRECUENCIAS, TIPOS_INTERES } from 'src/app/core/models/enums';
@@ -35,6 +38,7 @@ export class PrestamoNuevoPage implements OnInit {
   private fb = inject(FormBuilder);
   private clienteSvc = inject(ClienteService);
   private prestamoSvc = inject(PrestamoService);
+  private finanzasSvc = inject(FinanzasService);
   private router = inject(Router);
   private toast = inject(ToastController);
 
@@ -42,12 +46,13 @@ export class PrestamoNuevoPage implements OnInit {
   readonly tipos = TIPOS_INTERES;
 
   clientes = signal<Cliente[]>([]);
+  cuentasLiquidas = signal<Cuenta[]>([]);
   simulacion = signal<Prestamo | null>(null);
   simulando = signal(false);
   guardando = signal(false);
   error = signal<string | null>(null);
 
-  hoy = new Date().toISOString().slice(0, 10);
+  hoy = hoyLocal();
 
   form = this.fb.group({
     clienteId: [null as number | null, Validators.required],
@@ -59,6 +64,7 @@ export class PrestamoNuevoPage implements OnInit {
     fechaInicio: [this.hoy, Validators.required],
     fechaPrimeraCuota: [''],
     observaciones: [''],
+    cuentaOrigenId: [null as number | null],
   });
 
   /** Texto explicativo del tipo de interés seleccionado. */
@@ -69,6 +75,10 @@ export class PrestamoNuevoPage implements OnInit {
 
   ngOnInit() {
     this.clienteSvc.listar().subscribe((l) => this.clientes.set(l));
+    this.finanzasSvc.listarCuentas().subscribe({
+      next: (cuentas) => this.cuentasLiquidas.set(cuentas.filter((c) => c.esLiquida)),
+      error: () => this.cuentasLiquidas.set([]),
+    });
 
     // Simulación en vivo cuando los campos relevantes son válidos
     this.form.valueChanges
@@ -136,6 +146,7 @@ export class PrestamoNuevoPage implements OnInit {
       fechaInicio: v.fechaInicio!,
       fechaPrimeraCuota: v.fechaPrimeraCuota || undefined,
       observaciones: v.observaciones || undefined,
+      cuentaOrigenId: v.cuentaOrigenId || undefined,
     };
     this.prestamoSvc.crear(req).subscribe({
       next: async (p) => {

@@ -128,3 +128,10 @@ ion-fab-button {
   .container { max-width: 1040px; }
   .lista { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
 }
+
+.link-vaciar {
+  display: block; width: 100%; margin: 24px 0 90px; padding: 10px;
+  background: transparent; border: none; font-family: inherit;
+  font-size: 12.5px; color: var(--plata-text-muted); cursor: pointer;
+  &:active { color: #ec7063; }
+}

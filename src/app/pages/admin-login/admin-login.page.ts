@@ -144,7 +144,9 @@ export class AdminLoginPage {
       },
       error: (err) => {
         this.cargando.set(false);
-        this.error.set(err?.error?.mensaje ?? 'Usuario o contraseña incorrectos');
+        this.error.set(err?.status === 0
+          ? 'No se pudo conectar con el servidor. Revisa tu internet e inténtalo de nuevo.'
+          : err?.error?.mensaje ?? 'Usuario o contraseña incorrectos');
       },
     });
   }

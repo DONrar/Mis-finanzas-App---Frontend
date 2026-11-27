@@ -1,0 +1,110 @@
+.container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 18px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%; padding: 6px 14px;
+}
+.brand {
+  display: flex; align-items: center; gap: 12px;
+  ion-title { padding: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+}
+.brand-orb {
+  width: 44px; height: 44px; border-radius: 14px;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, #00ADB5, #00cdd7);
+  box-shadow: 0 6px 20px rgba(0, 173, 181, 0.35);
+  ion-icon { color: #222831; font-size: 22px; }
+}
+
+.hero {
+  text-align: center; padding: 22px;
+  .hero-amount { font-size: 34px; margin: 6px 0; letter-spacing: -0.02em; }
+}
+
+.grupo-header {
+  font-size: 13px; font-weight: 700; letter-spacing: 0.01em;
+  color: var(--plata-text-soft); text-transform: capitalize;
+  margin: 6px 2px 0;
+  &:first-child { margin-top: 0; }
+}
+
+.lista { display: flex; flex-direction: column; gap: 10px; }
+.deuda-card {
+  padding: 0; overflow: hidden;
+  transition: opacity 200ms ease;
+  &.saldada { opacity: 0.6; }
+}
+.deuda-top {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 14px 16px; cursor: pointer;
+  &:active { background: rgba(0, 173, 181, 0.05); }
+}
+.deuda-icon {
+  width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, #e74c3c, #ec7063);
+  box-shadow: 0 4px 14px rgba(231, 76, 60, 0.3);
+  ion-icon { color: #fff; font-size: 19px; }
+}
+.deuda-info { min-width: 0; flex: 1; }
+.deuda-titulo { font-weight: 800; color: var(--plata-text-strong); font-size: 16px; }
+.deuda-derecha {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 2px;
+  .money { font-weight: 800; color: var(--plata-text-strong); white-space: nowrap; }
+  .money.pagada { color: #2ecc71; }
+  ion-icon { color: var(--plata-text-soft); font-size: 18px; margin-top: 2px; }
+}
+.progreso {
+  height: 6px; border-radius: 999px; background: rgba(238,238,238,0.08);
+  margin-top: 8px; overflow: hidden;
+}
+.progreso-bar {
+  height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, #2ecc71, #55d98d);
+  transition: width 500ms ease;
+}
+
+/* Detalle expandido: abonos */
+.detalle {
+  border-top: 1px solid rgba(238,238,238,0.06);
+  padding: 8px 14px 12px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.abono-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 2px;
+  border-bottom: 1px solid rgba(238,238,238,0.04);
+  ion-icon { font-size: 18px; flex-shrink: 0; }
+  &:last-of-type { border-bottom: none; }
+}
+.abono-mid { flex: 1; min-width: 0; }
+.detalle-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: 6px; gap: 8px;
+}
+
+.empty-state {
+  text-align: center; padding: 34px 20px;
+  ion-icon { font-size: 46px; color: var(--plata-teal); margin-bottom: 10px; }
+}
+
+.espaciador-fab { height: 60px; }
+
+@media (min-width: 768px) {
+  .container { max-width: 900px; padding-top: 24px; }
+}
+
+ion-fab { margin-bottom: 96px; margin-right: 8px; }
+ion-fab-button {
+  --background: linear-gradient(135deg, #00ADB5 0%, #00cdd7 100%);
+  --box-shadow: 0 6px 22px rgba(0, 173, 181, 0.4);
+  --color: #222831;
+  font-size: 26px;
+}

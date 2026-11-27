@@ -10,6 +10,8 @@ export interface Pago {
   metodoPago: MetodoPago;
   referencia?: string;
   observaciones?: string;
+  /** Id del movimiento en Finanzas si este pago se vinculó a una cuenta; null si no. */
+  movimientoFinancieroId?: number | null;
   fechaRegistro: string;
 }
 
@@ -19,4 +21,6 @@ export interface PagoRequest {
   metodoPago: MetodoPago;
   referencia?: string;
   observaciones?: string;
+  /** Opcional: cuenta líquida a la que entró este dinero (crea un ingreso en Finanzas). */
+  cuentaDestinoId?: number | null;
 }

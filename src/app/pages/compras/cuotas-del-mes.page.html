@@ -1,0 +1,80 @@
+<ion-header class="glass" [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/compras" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>Próximas a vencer</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="cargar($any($event))">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="container">
+    <!-- Skeleton -->
+    <div *ngIf="cargando() && !cuotas().length" class="skeleton skel-hero"></div>
+
+    <div *ngIf="error()" class="clay-card is-tinted-rose fade-in-up">
+      <h2 class="h-section">Ups, algo pasó</h2>
+      <p class="t-soft">{{ error() }}</p>
+    </div>
+
+    <ng-container *ngIf="!error()">
+      <!-- Total por vencer -->
+      <section class="clay-card is-tinted-violet total-card fade-in-up">
+        <div class="t-soft">Vencidas o por vencer en 30 días</div>
+        <div class="total-monto money gradient-violet">
+          <plata-counter [value]="total()" [money]="true"></plata-counter>
+        </div>
+        <div class="desglose" *ngIf="deTerceros() > 0">
+          <span class="leg tuya"><i></i>Tuya <strong>{{ tuya() | cop }}</strong></span>
+          <span class="leg terceros"><i></i>De terceros <strong>{{ deTerceros() | cop }}</strong></span>
+        </div>
+        <div class="t-muted">{{ cuotasFiltradas().length }} cuota{{ cuotasFiltradas().length === 1 ? '' : 's' }} pendiente{{ cuotasFiltradas().length === 1 ? '' : 's' }}</div>
+      </section>
+
+      <!-- Filtro -->
+      <button type="button" class="chip filtro-chip" [class.violet]="soloMias()" (click)="toggleSoloMias()">
+        👤 Solo mías
+      </button>
+
+      <!-- Desglose agrupado por fecha -->
+      <div class="lista stagger" *ngIf="cuotasFiltradas().length">
+        <ng-container *ngFor="let grupo of grupos()">
+          <h3 class="grupo-header">{{ grupo.etiqueta }}</h3>
+          <div class="cuota-item clay-card is-soft" *ngFor="let c of grupo.items; trackBy: trackById">
+            <div class="cuota-top" (click)="verTarjeta(c)">
+              <div class="cuota-info">
+                <div class="cuota-titulo">
+                  {{ c.tituloCompra }}
+                  <span class="badge" [class.propia]="c.propia">{{ c.propia ? 'Mía' : c.persona }}</span>
+                </div>
+                <div class="t-muted">💳 {{ c.tarjetaNombre }} · cuota {{ c.numero }}/{{ c.totalCuotas }}</div>
+                <div class="t-muted" [class.vencida]="esVencida(c)">
+                  vence {{ c.fechaVencimiento | fechaRelativa }}
+                </div>
+              </div>
+              <div class="cuota-monto money">{{ c.montoTotal | cop }}</div>
+            </div>
+            <button type="button" class="mini-toggle pendiente" (click)="toggleBanco(c)">
+              <ion-icon [icon]="iconos.timeOutline"></ion-icon>
+              Marcar como pagada
+            </button>
+          </div>
+        </ng-container>
+      </div>
+
+      <!-- Empty state: no debe nada pronto -->
+      <div *ngIf="!cargando() && !cuotasFiltradas().length" class="empty-state clay-card is-soft fade-in-up">
+        <ion-icon [icon]="iconos.sparklesOutline"></ion-icon>
+        <h3 class="h-section">Nada pendiente por ahora</h3>
+        <p class="t-soft" *ngIf="!soloMias()">No tienes cuotas vencidas ni por vencer en los próximos 30 días.</p>
+        <p class="t-soft" *ngIf="soloMias()">No tienes cuotas propias vencidas ni por vencer en los próximos 30 días.</p>
+      </div>
+    </ng-container>
+
+    <div class="espaciador-fab"></div>
+  </div>
+</ion-content>
